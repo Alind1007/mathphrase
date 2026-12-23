@@ -1,5 +1,6 @@
 """Check artifacts from the source distribution and wheel without importing from them."""
 
+import re
 import tarfile
 from email.parser import BytesParser
 from pathlib import Path
@@ -17,17 +18,20 @@ def main():
         assert len(metadata_paths) == 1
         metadata = BytesParser().parsebytes(wheel.read(metadata_paths[0]))
         assert metadata["Name"] == "mathphrase"
-        assert metadata["Version"] == "0.2.0"
+        version = re.search(r'__version__ = "(.+)"', Path("mathphrase/__init__.py").read_text())
+        assert version and metadata["Version"] == version.group(1)
         assert not metadata.get_all("Requires-Dist")
         assert metadata["Requires-Python"] == ">=3.10"
-        assert wheel.read("mathphrase.py") == Path("mathphrase.py").read_bytes()
+        for source in Path("mathphrase").rglob("*.*"):
+            if source.is_file() and "__pycache__" not in source.parts:
+                assert wheel.read(source.as_posix()) == source.read_bytes(), source
         assert any(name.endswith("/LICENSE") for name in names)
     with tarfile.open(sdists[0]) as archive:
         names = archive.getnames()
-        assert any(name.endswith("/mathphrase.py") for name in names)
+        assert any(name.endswith("/mathphrase/parser.py") for name in names)
         assert any(name.endswith("/README.md") for name in names)
         assert any(name.endswith("/LICENSE") for name in names)
-    print("Distribution metadata, license, dependency-free wheel and packaged module verified.")
+    print("Distribution metadata, license, dependency-free wheel and packaged files verified.")
 
 
 if __name__ == "__main__":

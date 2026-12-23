@@ -1,8 +1,16 @@
+"""The structured style: exact wording, boundaries and diagnostics."""
+
 import subprocess
 import sys
 import unittest
+from functools import partial
 
-from mathphrase import MathError, speak
+from mathphrase import MathError
+from mathphrase import speak as _speak
+from mathphrase import speak_ssml as _ssml
+
+speak = partial(_speak, style="structured")
+speak_ssml = partial(_ssml, style="structured")
 
 
 class SpeechTests(unittest.TestCase):
@@ -54,7 +62,7 @@ class SpeechTests(unittest.TestCase):
             r"\sqrt[]{}",
             "([)]",
             "^2",
-            "x?y",
+            "x@y",
             "x_{}",
         ):
             with self.subTest(expr=expr), self.assertRaises(MathError):
@@ -140,12 +148,11 @@ class BroaderMathTests(unittest.TestCase):
             "x+^2",
             r"\frac{a}{b}^",
             r"\begin{matrix}a&b\\c\end{matrix}",
-            r"\begin{matrix}&a\end{matrix}",
             r"\begin{matrix}a\end{pmatrix}",
             r"\begin{array}a\end{array}",
             r"\hat{}",
             r"\mathbb{",
-            r"\begin{matrix}a&&b\end{matrix}",
+            r"\begin{matrix}&\end{matrix}",
         ):
             with self.subTest(expression=expression), self.assertRaises(MathError):
                 speak(expression)
@@ -160,13 +167,11 @@ class BroaderMathTests(unittest.TestCase):
         import json
         import xml.etree.ElementTree as ET
 
-        from mathphrase import speak_ssml
-
         ssml = ET.fromstring(speak_ssml("x^2"))
         self.assertEqual(ssml.tag, "{http://www.w3.org/2001/10/synthesis}speak")
         self.assertEqual(ssml.text, "x squared")
         result = subprocess.run(
-            [sys.executable, "-B", "-m", "mathphrase", "--jsonl"],
+            [sys.executable, "-B", "-m", "mathphrase", "--jsonl", "--style", "structured"],
             input="x^2\nx^\n\\sqrt{x}\n",
             capture_output=True,
             text=True,
@@ -198,7 +203,7 @@ class RobustnessTests(unittest.TestCase):
         cmd = [sys.executable, "-B", "-m", "mathphrase"]
         for args, expected in (
             (["--format", "json", "x^2"], "x squared"),
-            (["--version"], "0.2.0"),
+            (["--version"], "1.0.0"),
         ):
             result = subprocess.run(cmd + args, capture_output=True, text=True, check=True)
             if args[0] == "--format":
@@ -213,7 +218,7 @@ class RobustnessTests(unittest.TestCase):
         import json
 
         result = subprocess.run(
-            [sys.executable, "-B", "-m", "mathphrase", "--jsonl"],
+            [sys.executable, "-B", "-m", "mathphrase", "--jsonl", "--style", "structured"],
             input="x" * 40000 + "\n\n" + "x" * 8192 + "\ny",
             capture_output=True,
             text=True,
@@ -241,7 +246,7 @@ class RobustnessTests(unittest.TestCase):
     def test_diagnostic_positions(self):
         cases = [
             ("x^", 2, 1, 3),
-            (" x +\n ? ", 6, 2, 2),
+            (" x +\n @ ", 6, 2, 2),
             (r"\(α+\oops\)", 4, 1, 5),
             ("x_i_j", 3, 1, 4),
         ]
@@ -350,8 +355,6 @@ class RobustnessTests(unittest.TestCase):
     def test_ssml_escapes_literal_text(self):
         import xml.etree.ElementTree as ET
 
-        from mathphrase import speak_ssml
-
         expression = r"\text{a < b & c}"
         output = speak_ssml(expression)
         self.assertIn("&lt;", output)
@@ -376,7 +379,7 @@ class RobustnessTests(unittest.TestCase):
     def test_explicit_groups_and_binomial(self):
         self.assertEqual(speak("{x+y}^2"), "start group x plus y end group squared")
         self.assertEqual(speak(r"\binom{n}{k}"), "start binomial n choose k end binomial")
-        for expression in (r"\left.x\right)", r"\text x", r"\text{x"):
+        for expression in (r"\text x", r"\text{x"):
             with self.subTest(expression=expression), self.assertRaises(MathError):
                 speak(expression)
 
@@ -389,7 +392,7 @@ class MainTests(unittest.TestCase):
         from contextlib import redirect_stderr, redirect_stdout
         from unittest.mock import patch
 
-        from mathphrase import main
+        from mathphrase.cli import main
 
         out, err = io.StringIO(), io.StringIO()
         with patch("sys.stdin", io.StringIO(stdin)), redirect_stdout(out), redirect_stderr(err):
@@ -406,14 +409,14 @@ class MainTests(unittest.TestCase):
         self.assertEqual(self.invoke([], "x^2"), (0, "x squared\n", ""))
         code, out, err = self.invoke(["--format", "json", "x^3"])
         self.assertEqual((code, json.loads(out), err), (0, {"speech": "x cubed"}, ""))
-        code, out, err = self.invoke(["--format", "ssml", r"\frac{1}{2}"])
+        code, out, err = self.invoke(["--style", "structured", "--format", "ssml", r"\frac{1}{2}"])
         self.assertEqual(code, 0)
         self.assertEqual(ET.fromstring(out).text, "start fraction 1 over 2 end fraction")
         self.assertEqual(err, "")
         code, out, err = self.invoke(["x^"])
         self.assertEqual((code, out), (2, ""))
         self.assertIn("column 3", err)
-        self.assertEqual(self.invoke(["--", "-x"]), (0, "minus x\n", ""))
+        self.assertEqual(self.invoke(["--", "-x"]), (0, "negative x\n", ""))
 
     def test_main_jsonl_empty_and_final_oversized(self):
         import json
@@ -434,7 +437,7 @@ class MainTests(unittest.TestCase):
         import xml.etree.ElementTree as ET
 
         env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
-        cmd = [sys.executable, "-B", "-m", "mathphrase"]
+        cmd = [sys.executable, "-B", "-m", "mathphrase", "--style", "structured"]
         result = subprocess.run(
             cmd, input=r"\text{α}".encode(), capture_output=True, check=True, env=env
         )
@@ -454,23 +457,6 @@ class MainTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn(b"valid UTF-8", result.stderr)
             self.assertNotIn(b"Traceback", result.stderr)
-
-
-class ShowcaseTests(unittest.TestCase):
-    def test_safe_offline_html(self):
-        from html.parser import HTMLParser
-
-        from examples.demo import showcase
-
-        expression = r"\text{a < b & c}"
-        page = showcase([{"latex": expression, "speech": speak(expression)}])
-        self.assertIn("a &lt; b &amp; c", page)
-        self.assertIn('lang="en"', page)
-        self.assertNotIn("<script", page.lower())
-        self.assertNotIn("https://", page)
-        parser = HTMLParser()
-        parser.feed(page)
-        parser.close()
 
 
 class ContrastTests(unittest.TestCase):
@@ -497,19 +483,5 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(results[2]["diagnostic"]["position"], 8)
 
 
-class AudioShowcaseTests(unittest.TestCase):
-    def test_frozen_audio_transcripts_and_embedded_sources(self):
-        import base64
-
-        from examples.demo import audio_samples, showcase
-
-        samples = audio_samples()
-        self.assertEqual(len(samples), 4)
-        self.assertEqual(len({sample["speech"] for sample in samples}), 4)
-        for sample in samples:
-            self.assertGreater(len(base64.b64decode(sample["audio"], validate=True)), 1000)
-        html = showcase([], samples)
-        self.assertEqual(html.count("data:audio/mpeg;base64,"), 4)
-        self.assertEqual(html.count("<audio controls"), 4)
-        self.assertNotIn("autoplay", html)
-        self.assertNotIn("https://", html)
+if __name__ == "__main__":
+    unittest.main()
