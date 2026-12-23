@@ -47,6 +47,7 @@ class Nemeth:
         self.level = ""  # level the next item belongs to
         self.written = ""  # level a reader is currently on
         self.enclosed = 0
+        self.whole = False  # writing a whole equation, not a part of one
         self.fresh = False  # the next number needs an indicator whatever precedes it
 
     def last(self) -> str:
@@ -90,7 +91,12 @@ class Nemeth:
     # -- leaves ----------------------------------------------------------------
     def on_num(self, node, before, after) -> None:
         text = "".join(self.out)
-        start = not text or text.endswith(SPACE) and not (self.enclosed and text.endswith("⠠⠀"))
+        start = (
+            not text
+            and not self.level
+            or text.endswith(SPACE)
+            and not (self.enclosed and text.endswith("⠠⠀"))
+        )
         if text.endswith("⠤") and (len(text) == 1 or text[-2] == SPACE):
             start = True
         cells = "".join(DIGITS[c] for c in node.value)
@@ -112,7 +118,7 @@ class Nemeth:
                 cells += self.letter(char)
             else:
                 raise self.unsupported(node, f"text character {char!r}")
-        self.put(SPACE + cells + SPACE)
+        self.put((SPACE if before is not None else "") + cells + SPACE)
 
     def on_blank(self, node, before, after) -> None:
         self.put(SPACE)
@@ -197,6 +203,7 @@ class Nemeth:
         self.fresh = node.kids[0].kind == "num"
         self.inside(node.kids[0])
         self.put("⠩")
+        self.fresh = node.kids[1].kind == "num"
         self.inside(node.kids[1])
         self.put("⠾")
 
@@ -244,9 +251,12 @@ class Nemeth:
 
     def on_accent(self, node, before, after) -> None:
         body, label = node.kids[0], node.value
+        while body.kind == "group":
+            body = body.kids[0]
+        letter = body.kids[0] if body.kind == "font" else body
         if label in ("bar", "overline", "underline"):
             below = label == "underline"
-            if body.kind == "id" or body.value in GREEK:
+            if letter.kind == "id" or letter.value in GREEK:
                 self.node(body, before)
                 self.put("⠩⠱" if below else "⠱")
             else:
@@ -333,6 +343,8 @@ class Nemeth:
             self.put(right)
 
     def on_lines(self, node, before, after) -> None:
+        if not self.whole:
+            raise self.unsupported(node, "a stack of lines inside an equation")
         for index, line in enumerate(node.kids):
             inner = Nemeth()
             inner.node(line)
@@ -353,6 +365,7 @@ def fraction_depth(node: Node) -> int:
 
 def write(tree: Node) -> str:
     writer = Nemeth()
+    writer.whole = tree.kind == "lines"
     writer.node(tree)
     return "".join(writer.out).strip(SPACE)
 

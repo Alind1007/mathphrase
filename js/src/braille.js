@@ -49,6 +49,7 @@ class Nemeth {
   fresh = false;
   roots = 0;
   isolatedStart = false;
+  whole = false;
 
   put(cells) {
     if (!cells) return;
@@ -80,7 +81,7 @@ class Nemeth {
 
   num({ value }) {
     const { out } = this;
-    let start = !out || (out.endsWith(SPACE) && !(this.enclosed && out.endsWith("⠠⠀")));
+    let start = (!out && !this.level) || (out.endsWith(SPACE) && !(this.enclosed && out.endsWith("⠠⠀")));
     if (out.endsWith("⠤") && (out.length === 1 || out.at(-2) === SPACE)) start = true;
     const skip = this.isolatedStart && !out;
     this.put((this.fresh || (start && !skip) ? NUMBER : "") + digits(value));
@@ -90,13 +91,13 @@ class Nemeth {
   id({ value }) { this.put(letter(value)); }
   blank() { this.put(SPACE); }
 
-  text(item) {
+  text(item, before) {
     const bad = /[^a-zA-Z ]/u.exec(item.value);
     if (bad) {
       const char = String.fromCodePoint(item.value.codePointAt(bad.index));
       throw unsupported(item, `text character ${char === "'" ? `"'"` : `'${char}'`}`);
     }
-    this.put(SPACE + word(item.value) + SPACE);
+    this.put((before ? SPACE : "") + word(item.value) + SPACE);
   }
 
   sym(item, before) {
@@ -159,6 +160,7 @@ class Nemeth {
     this.fresh = kids[0].kind === "num";
     this.node(kids[0]);
     this.put("⠩");
+    this.fresh = kids[1].kind === "num";
     this.node(kids[1]);
     this.put("⠾");
   }
@@ -204,10 +206,13 @@ class Nemeth {
   }
 
   accent(item, before) {
-    const { value, kids: [body] } = item;
+    const { value } = item;
+    let [body] = item.kids;
+    while (body.kind === "group") [body] = body.kids;
+    const inner = body.kind === "font" ? body.kids[0] : body;
     if (["bar", "overline", "underline"].includes(value)) {
       const below = value === "underline";
-      if (body.kind === "id" || GREEK.has(body.value)) {
+      if (inner.kind === "id" || GREEK.has(inner.value)) {
         this.node(body, before);
         this.put(below ? "⠩⠱" : "⠱");
       } else {
@@ -282,7 +287,9 @@ class Nemeth {
     });
   }
 
-  lines({ kids }) {
+  lines(item) {
+    const { kids } = item;
+    if (!this.whole) throw unsupported(item, "a stack of lines inside an equation");
     this.out += kids.map((line) => {
       const inner = new Nemeth();
       inner.node(line);
@@ -302,6 +309,8 @@ function fractionDepth(item) {
 /** Return Nemeth Braille cells for common math (experimental). */
 export function toBraille(expression, options) {
   const writer = new Nemeth();
-  writer.node(parse(expression, options));
+  const tree = parse(expression, options);
+  writer.whole = tree.kind === "lines";
+  writer.node(tree);
   return trim(writer.out);
 }
