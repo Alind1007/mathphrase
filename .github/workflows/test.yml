@@ -23,12 +23,30 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
-      - run: python -m examples.demo
-      - run: python -m examples.demo --check-html docs/demo.html
+      - run: python -m examples.evaluate
+      - run: python -m examples.pipeline
+      - run: python -m examples.voice_agent
       - run: python -m pip install .
-      - name: Installed CLI and API
+      - name: Installed command and API
         working-directory: ${{ runner.temp }}
-        run: python -c "import subprocess, mathphrase; assert mathphrase.speak('x^2+y^2') == 'x squared plus y squared'; assert subprocess.check_output(['mathphrase', 'x^2+y^2'], text=True).strip() == 'x squared plus y squared'"
+        run: |
+          python -c "import mathphrase; assert mathphrase.speak('x^2+y^2') == 'x squared plus y squared'"
+          mathphrase "x^2+y^2"
+          mathphrase --format mathml --lang es "x^2"
+  javascript:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test
+        working-directory: js
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -38,9 +56,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: python -m pip install -r requirements-dev.txt build
       - run: ruff check .
       - run: ruff format --check .
+      - run: npm ci
+        working-directory: js
+      - name: Browser files match their sources
+        run: |
+          python -m tools.build_js
+          git diff --exit-code
       - run: python -m build
       - name: Verify wheel metadata and contents
         run: python -m examples.check_distribution
+      - name: The project's own documents can be read aloud
+        uses: ./
+        with:
+          files: README.md docs examples
