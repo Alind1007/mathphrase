@@ -1,0 +1,30 @@
+[
+  {
+    "pair": "power-addition",
+    "side": "left",
+    "file": "power-addition-left.mp3",
+    "speech": "x squared plus y",
+    "sha256": "13e7b0f4bd46e556a9729eec1bcb661e749f63cf014bec9525f08af91a990ba9"
+  },
+  {
+    "pair": "power-addition",
+    "side": "right",
+    "file": "power-addition-right.mp3",
+    "speech": "x to the power of 2 plus y end power",
+    "sha256": "3d314b048d820f7287bc23465f1d7a9fda116574ef3c66ea9a332ecb8f9e4a91"
+  },
+  {
+    "pair": "fraction-denominator",
+    "side": "left",
+    "file": "fraction-denominator-left.mp3",
+    "speech": "start fraction 1 over x end fraction plus y",
+    "sha256": "daa3ebe85afdd3406223c9fae1ae56158464ae057fd0f364b1b992f6bd5a3c08"
+  },
+  {
+    "pair": "fraction-denominator",
+    "side": "right",
+    "file": "fraction-denominator-right.mp3",
+    "speech": "start fraction 1 over x plus y end fraction",
+    "sha256": "f3c44e1f0d74f946ce4c169abcb75305e7a630350aed92984776215938eb2f55"
+  }
+]

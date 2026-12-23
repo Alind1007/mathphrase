@@ -357,3 +357,159 @@ class RobustnessTests(unittest.TestCase):
         self.assertIn("&lt;", output)
         self.assertIn("&amp;", output)
         self.assertEqual(ET.fromstring(output).text, speak(expression))
+
+    def test_environment_name_is_literal(self):
+        for expression in (
+            r"\begin{m atrix}a\end{matrix}",
+            r"\begin{mat\quad rix}a\end{matrix}",
+            r"\begin{mat1rix}a\end{matrix}",
+            r"\begin{}a\end{}",
+            r"\begin matrix",
+            r"\begin{matrix",
+        ):
+            with self.subTest(expression=expression), self.assertRaises(MathError):
+                speak(expression)
+        with self.assertRaises(MathError) as err:
+            speak(r"\begin{matrix}a\end{pmatrix}")
+        self.assertEqual(err.exception.position, 15)
+
+    def test_explicit_groups_and_binomial(self):
+        self.assertEqual(speak("{x+y}^2"), "start group x plus y end group squared")
+        self.assertEqual(speak(r"\binom{n}{k}"), "start binomial n choose k end binomial")
+        for expression in (r"\left.x\right)", r"\text x", r"\text{x"):
+            with self.subTest(expression=expression), self.assertRaises(MathError):
+                speak(expression)
+
+
+class MainTests(unittest.TestCase):
+    """Exercise main in-process as well as the real subprocess tests."""
+
+    def invoke(self, args, stdin=""):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest.mock import patch
+
+        from mathphrase import main
+
+        out, err = io.StringIO(), io.StringIO()
+        with patch("sys.stdin", io.StringIO(stdin)), redirect_stdout(out), redirect_stderr(err):
+            try:
+                code = main(args)
+            except SystemExit as exc:
+                code = exc.code
+        return code, out.getvalue(), err.getvalue()
+
+    def test_main_formats(self):
+        import json
+        import xml.etree.ElementTree as ET
+
+        self.assertEqual(self.invoke([], "x^2"), (0, "x squared\n", ""))
+        code, out, err = self.invoke(["--format", "json", "x^3"])
+        self.assertEqual((code, json.loads(out), err), (0, {"speech": "x cubed"}, ""))
+        code, out, err = self.invoke(["--format", "ssml", r"\frac{1}{2}"])
+        self.assertEqual(code, 0)
+        self.assertEqual(ET.fromstring(out).text, "start fraction 1 over 2 end fraction")
+        self.assertEqual(err, "")
+        code, out, err = self.invoke(["x^"])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("column 3", err)
+        self.assertEqual(self.invoke(["--", "-x"]), (0, "minus x\n", ""))
+
+    def test_main_jsonl_empty_and_final_oversized(self):
+        import json
+
+        self.assertEqual(self.invoke(["--jsonl"]), (0, "", ""))
+        code, out, err = self.invoke(["--jsonl"], "x\ny")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual([json.loads(line)["speech"] for line in out.splitlines()], ["x", "y"])
+        code, out, err = self.invoke(["--jsonl"], "x\n" + "y" * 30000)
+        self.assertEqual((code, err), (2, ""))
+        self.assertEqual([json.loads(line)["ok"] for line in out.splitlines()], [True, False])
+        code, out, err = self.invoke(["--jsonl", "x"])
+        self.assertEqual((code, out), (2, ""))
+        self.assertIn("reads expressions from stdin", err)
+
+    def test_utf8_cli_even_with_legacy_io_encoding(self):
+        import os
+        import xml.etree.ElementTree as ET
+
+        env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+        cmd = [sys.executable, "-B", "-m", "mathphrase"]
+        result = subprocess.run(
+            cmd, input=r"\text{α}".encode(), capture_output=True, check=True, env=env
+        )
+        self.assertEqual(result.stdout.decode().strip(), "start text α end text")
+        result = subprocess.run(
+            cmd + ["--format", "ssml"],
+            input=r"\text{α}".encode(),
+            capture_output=True,
+            check=True,
+            env=env,
+        )
+        self.assertEqual(ET.fromstring(result.stdout).text, "start text α end text")
+        for args in ([], ["--jsonl"]):
+            result = subprocess.run(
+                cmd + args, input=b"\xff", env=env, capture_output=True, check=False
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b"valid UTF-8", result.stderr)
+            self.assertNotIn(b"Traceback", result.stderr)
+
+
+class ShowcaseTests(unittest.TestCase):
+    def test_safe_offline_html(self):
+        from html.parser import HTMLParser
+
+        from examples.demo import showcase
+
+        expression = r"\text{a < b & c}"
+        page = showcase([{"latex": expression, "speech": speak(expression)}])
+        self.assertIn("a &lt; b &amp; c", page)
+        self.assertIn('lang="en"', page)
+        self.assertNotIn("<script", page.lower())
+        self.assertNotIn("https://", page)
+        parser = HTMLParser()
+        parser.feed(page)
+        parser.close()
+
+
+class ContrastTests(unittest.TestCase):
+    def test_frozen_contrast_pairs(self):
+        from examples.evaluate import evaluate
+
+        exact, distinct, total = evaluate()
+        self.assertGreaterEqual(total, 18)
+        self.assertEqual(exact, total * 2)
+        self.assertEqual(distinct, total)
+
+
+class PipelineTests(unittest.TestCase):
+    def test_one_record_per_source(self):
+        from examples.pipeline import SYNTHETIC_RECORDS, convert_records
+
+        results = list(convert_records(SYNTHETIC_RECORDS))
+        self.assertEqual(
+            [item["id"] for item in results], [item["id"] for item in SYNTHETIC_RECORDS]
+        )
+        self.assertEqual(sum(item["status"] == "ready" for item in results), 4)
+        self.assertEqual(sum(item["status"] == "review" for item in results), 2)
+        self.assertTrue(all("latex" not in item for item in results))
+        self.assertEqual(results[2]["diagnostic"]["position"], 8)
+
+
+class AudioShowcaseTests(unittest.TestCase):
+    def test_frozen_audio_transcripts_and_embedded_sources(self):
+        import base64
+
+        from examples.demo import audio_samples, showcase
+
+        samples = audio_samples()
+        self.assertEqual(len(samples), 4)
+        self.assertEqual(len({sample["speech"] for sample in samples}), 4)
+        for sample in samples:
+            self.assertGreater(len(base64.b64decode(sample["audio"], validate=True)), 1000)
+        html = showcase([], samples)
+        self.assertEqual(html.count("data:audio/mpeg;base64,"), 4)
+        self.assertEqual(html.count("<audio controls"), 4)
+        self.assertNotIn("autoplay", html)
+        self.assertNotIn("https://", html)

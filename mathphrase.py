@@ -345,15 +345,23 @@ class _Reader:
         return _Atom(f"open {name} {inner} close {name}")
 
     def environment_name(self) -> str:
-        self.expect("{")
-        letters = []
-        while self.peek() is not None and self.peek() != "}":
-            token = self.take()
-            if not LETTER.fullmatch(token.value):
-                raise self.fail("expected environment name", token.position)
-            letters.append(token.value)
+        if self.peek() != "{":
+            raise self.fail("expected braced environment name")
+        opening = self.take()
+        start = opening.position + 1
+        end = self.expression.find("}", start, self.end)
+        if end < 0:
+            raise self.fail("unclosed environment name")
+        name = self.expression[start:end]
+        if not name:
+            raise self.fail("empty environment name", start)
+        for offset, char in enumerate(name, start):
+            if not LETTER.fullmatch(char):
+                raise self.fail("expected environment name", offset)
+        while self.index < len(self.tokens) and self.tokens[self.index].position < end:
+            self.take()
         self.expect("}")
-        return "".join(letters)
+        return name
 
     def matrix(self, depth: int, position: int) -> _Atom:
         name = self.environment_name()
@@ -369,14 +377,15 @@ class _Reader:
                 continue
             rows.append(row)
             if separator.value == r"\end":
+                end_position = separator.position
                 break
             if self.peek() == r"\end":  # a conventional trailing row break
-                self.take()
+                end_position = self.take().position
                 break
             row = []
         end_name = self.environment_name()
         if end_name != name:
-            raise self.fail(f"expected end of {name!r}", position)
+            raise self.fail(f"expected end of {name!r}", end_position)
         width = len(rows[0])
         if any(len(row) != width for row in rows):
             raise self.fail("matrix rows must have equal numbers of columns", position)
@@ -610,5 +619,17 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def cli() -> int:
+    """Executable entry point with a predictable UTF-8 pipe/file encoding."""
+    for stream in (sys.stdin, sys.stdout):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="strict")
+    try:
+        return main()
+    except UnicodeDecodeError:
+        print("mathphrase: stdin must be valid UTF-8", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(cli())

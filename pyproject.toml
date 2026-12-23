@@ -34,7 +34,7 @@ Issues = "https://github.com/Alind1007/mathphrase/issues"
 Source = "https://github.com/Alind1007/mathphrase"
 
 [project.scripts]
-mathphrase = "mathphrase:main"
+mathphrase = "mathphrase:cli"
 
 [tool.setuptools]
 py-modules = ["mathphrase"]

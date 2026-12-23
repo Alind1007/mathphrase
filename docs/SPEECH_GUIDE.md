@@ -90,8 +90,9 @@ are one-based, using newline characters as line breaks; the position can equal
 the length of the expression for missing input. Errors describe the first
 detected problem rather than attempting automatic repair.
 
-`MathError.as_dict()` returns the message and coordinates. CLI single-expression
-errors exit 2 with no stdout. JSONL mode emits one success/error JSON record per
+`MathError.as_dict()` returns the message and coordinates. CLI stdin and stdout use UTF-8. Invalid UTF-8 bytes stop processing with exit 2
+and a diagnostic on stderr (already emitted records remain). CLI single-expression
+parse errors exit 2 with no stdout. JSONL mode emits one success/error JSON record per
 stdin line; blank lines are errors, oversized lines are drained before advancing,
 and later records are processed. No failed row is silently omitted.
 

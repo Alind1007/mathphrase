@@ -10,6 +10,9 @@ It runs entirely offline, with no runtime dependencies, model downloads, or API 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
+**[Try the offline audio-and-text showcase](docs/demo.html)** (download and open
+locally; no Python installation needed) · **[36-reading contrast evaluation](examples/contrast_pairs.jsonl)**
+
 ### Why it matters
 
 Reading symbols one by one can hide the difference between expressions that sound
@@ -24,6 +27,10 @@ similar but mean different things.
 
 The listener can hear which operation finishes first. Mathphrase deliberately
 preserves the written structure rather than simplifying or solving the expression.
+For a complete MathML-based accessibility stack, see mature projects such as
+[MathCAT](https://github.com/daisy/MathCAT) and [Speech Rule Engine](https://github.com/speech-rule-engine/speech-rule-engine).
+Mathphrase is a focused complement: direct LaTeX input, simple offline Python
+integration, and explicit errors for unsupported syntax.
 
 ## Quick start
 
@@ -71,7 +78,8 @@ except MathError as error:
 
 ### Batch conversion for OCR or accessibility pipelines
 
-One expression per stdin line; every line gets one JSON record, including failures.
+Send valid UTF-8 text to stdin, one expression per line; every line in a valid
+UTF-8 stream gets one JSON record, including parsing failures.
 In a POSIX shell, for example:
 
 ```sh
@@ -106,6 +114,20 @@ can retain its own source ID and route failed records for human review.
 See the [speech and syntax guide](docs/SPEECH_GUIDE.md) for supported syntax,
 boundary conventions, diagnostic offsets, and intentional limitations.
 
+## An actual integration path
+
+For equation OCR, the upstream recognizer supplies LaTeX and a stable source ID.
+Mathphrase turns a supported equation into speech text or a structured diagnostic
+without guessing. A downstream speech engine reads successful results; humans
+can inspect failed records.
+
+```sh
+python -m examples.pipeline
+```
+
+The synthetic six-record example produces four ready readings and two review
+records, retaining every source ID. No OCR or speech service is needed to run it.
+
 ## Reliable by design
 
 - **Predictable:** no model inference, no equation solving, no hidden multiplication.
@@ -116,13 +138,23 @@ boundary conventions, diagnostic offsets, and intentional limitations.
 - **Testable:** exact-output regression cases, seeded generated expressions,
   malformed-input checks, batch recovery, and installed-package checks.
 
-Try the [synthetic demo corpus](examples/equations.jsonl), or run:
+Try the [synthetic demo corpus](examples/equations.jsonl) or download
+the [offline HTML showcase](docs/demo.html) and open it in a browser. The showcase
+has no scripts or external assets and includes the verified readings and four
+embedded synthetic audio examples (generated locally with FFmpeg/libflite).
+To regenerate it and run the local benchmark:
 
 ```sh
-python -m examples.demo
-python -m examples.benchmark
+python -m examples.demo --html docs/demo.html
+python -m examples.evaluate    # 36 exact readings, 18 contrast pairs
+python -m examples.benchmark   # machine-dependent throughput
 python -m unittest -v
 ```
+
+The frozen contrast set tests whether a structural change produces the expected
+distinct speech in 18 synthetic minimal pairs. It is not a listener-comprehension
+score. See the [design and evaluation notes](docs/DESIGN.md) for architecture,
+tradeoffs, and how to reproduce the checks.
 
 Mathphrase is not a general LaTeX interpreter, a proof checker, an OCR system, or
 a replacement for a dedicated screen-reader math engine. It does not infer

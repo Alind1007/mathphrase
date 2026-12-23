@@ -24,6 +24,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest -v
       - run: python -m examples.demo
+      - run: python -m examples.demo --check-html docs/demo.html
       - run: python -m pip install .
       - name: Installed CLI and API
         working-directory: ${{ runner.temp }}
