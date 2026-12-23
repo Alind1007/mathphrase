@@ -1,0 +1,10 @@
+name: Problem or idea
+description: Something breaks, or could be better
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, or what would you like?", description: Include the command or code and its output }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version and system, placeholder: "mathphrase 1.0.0, Python 3.12, Windows 11" }

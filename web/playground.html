@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathphrase: hear the shape of an equation</title>
+<meta name="description" content="Type LaTeX, hear it read clearly, and see which words belong to which part. Runs entirely in your browser.">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f3f5fb; --card: #fff; --ink: #161a33; --soft: #565c7a; --line: #d9deed; --accent: #2b50e0;
+  --on-accent: #fff; --mark: #ffd84d;
+  --frac: #d9481c; --root: #0f7d54; --script: #7a3fd0; --fence: #946800; --big: #0b77a5; --layout: #b0307a;
+  --sans: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1224; --card: #191d36; --ink: #eef0fb; --soft: #a9afcc; --line: #313757; --accent: #8fa6ff;
+    --on-accent: #10142b; --mark: #ffd84d;
+    --frac: #ff8f6b; --root: #57d3a1; --script: #c19bff; --fence: #f0bd4a; --big: #62c7f0; --layout: #ff8fcb;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); }
+.wrap { max-width: 1040px; margin-inline: auto; padding-inline: 20px; }
+a { color: var(--accent); }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 12px; top: 12px; background: var(--card); padding: 8px 12px; z-index: 2; }
+header { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; }
+.name { font-weight: 700; font-size: 1.1rem; letter-spacing: -.01em; }
+h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.05; letter-spacing: -.035em; margin: 26px 0 10px; max-width: 14ch; text-wrap: balance; }
+.lead { color: var(--soft); max-width: 56ch; margin: 0 0 26px; font-size: 1.1rem; }
+h2 { font-size: 1.65rem; letter-spacing: -.02em; line-height: 1.2; margin: 0 0 8px; }
+section { margin-block: 64px; }
+section > p { color: var(--soft); max-width: 62ch; margin: 0 0 20px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+label, .label { display: block; font-size: .88rem; font-weight: 600; margin-bottom: 6px; }
+textarea, select, input[type=text] { width: 100%; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; font: inherit; }
+textarea { font: 16px/1.5 var(--mono); resize: vertical; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; font-weight: 600; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 9px 15px; cursor: pointer; min-height: 44px; }
+button:hover { border-color: var(--accent); }
+button.main { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.examples button { font-weight: 500; font-size: .92rem; padding: 6px 12px; min-height: 38px; }
+.input { padding: 20px; }
+.stage { border-top: 1px solid var(--line); padding: 30px 20px 24px; }
+.equation { font-size: clamp(1.45rem, 4.6vw, 2.5rem); text-align: center; overflow-x: auto; padding: 12px 4px; border-radius: 12px; min-height: 96px; display: grid; place-items: center; }
+.equation math { font-size: 1em; }
+.equation .on { background: var(--mark); color: #161a33; border-radius: .2em; }
+.where { min-height: 1.6em; text-align: center; color: var(--soft); margin: 6px 0 22px; font-size: .98rem; }
+.where b { color: var(--ink); }
+.score { font-size: 1.28rem; line-height: 2.7; padding: 4px 2px 14px; margin: 0; }
+.score .scope { border-bottom: 3px solid var(--tone); padding-bottom: var(--drop); }
+.score .word { border-radius: 4px; } .score .word.now { background: var(--mark); color: #161a33; box-shadow: 0 0 0 3px var(--mark); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 0; padding: 0; list-style: none; font-size: .9rem; color: var(--soft); }
+.legend li::before { content: ""; display: inline-block; width: 22px; border-top: 3px solid var(--tone); margin-right: 7px; vertical-align: middle; }
+.controls { display: grid; grid-template-columns: auto repeat(3, minmax(120px, 1fr)); gap: 12px; align-items: end; border-top: 1px solid var(--line); padding: 18px 20px; }
+.controls label { margin-bottom: 4px; }
+.outputs { border-top: 1px solid var(--line); padding: 18px 20px 20px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tabs button { border-color: transparent; padding: 7px 12px; min-height: 40px; color: var(--soft); }
+.tabs button[aria-selected=true] { color: var(--ink); background: var(--bg); border-color: var(--line); }
+pre { margin: 0; background: var(--bg); border-radius: 10px; padding: 14px 16px; overflow: auto; font: 14.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; }
+pre.dots { font-size: 1.7rem; line-height: 1.5; }
+.copyrow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.problem { background: color-mix(in srgb, var(--frac) 12%, var(--card)); border: 1px solid var(--frac); border-radius: 10px; padding: 10px 14px; margin-top: 12px; }
+.problem pre { background: none; padding: 4px 0 0; max-height: none; }
+.game { padding: 26px 20px; text-align: center; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 14px; }
+.choices button { font-size: clamp(1.2rem, 4vw, 1.9rem); padding: 26px 10px; font-weight: 400; min-height: 120px; }
+.choices .right { border: 3px solid var(--root); } .choices .wrong { border: 3px dashed var(--frac); }
+.verdict { min-height: 6.6em; } .verdict p { margin: 4px auto; max-width: 62ch; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two > div { padding: 18px; min-width: 0; }
+.reading { white-space: pre-wrap; min-height: 13em; margin: 0; }
+.uses { padding: 18px 20px 20px; }
+footer { border-top: 1px solid var(--line); color: var(--soft); padding-block: 24px 48px; font-size: .95rem; }
+.quiet { font-size: .92rem; color: var(--soft); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .controls { grid-template-columns: 1fr 1fr; } .controls .main { grid-column: 1 / -1; }
+  .two { grid-template-columns: 1fr; } .score { font-size: 1.12rem; } section { margin-block: 48px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#try">Skip to the equation box</a>
+<header class="wrap"><span class="name">Mathphrase</span><a href="https://github.com/Alind1007/mathphrase">Source on GitHub</a></header>
+<main class="wrap">
+  <h1>Hear the shape of an equation</h1>
+  <p class="lead">Type LaTeX and listen. The coloured lines show which words belong to which part, so you can check that nothing got lost on the way to your ears.</p>
+
+  <div class="card" id="try">
+    <div class="input">
+      <label for="latex">Your equation, in LaTeX</label>
+      <textarea id="latex" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="problem" id="problem" role="alert" hidden></div>
+      <div class="examples" id="examples" role="group" aria-label="Examples"></div>
+    </div>
+    <div class="stage">
+      <div class="equation" id="equation" tabindex="0" role="application"></div>
+      <p class="where" id="where" aria-live="polite"></p>
+      <p class="score" id="score"></p>
+      <ul class="legend" id="legend"></ul>
+    </div>
+    <div class="controls">
+      <button class="main" id="play">Listen</button>
+      <div><label for="lang">Language</label><select id="lang"></select></div>
+      <div><label for="style">Style</label><select id="style"><option value="natural">Natural</option><option value="structured">Every boundary</option></select></div>
+      <div><label for="rate">Speed</label><select id="rate"><option value=".75">Slow</option><option value="1" selected>Normal</option><option value="1.35">Fast</option></select></div>
+    </div>
+    <div class="outputs">
+      <div class="tabs" role="tablist" aria-label="Output" id="tabs"></div>
+      <pre id="output" role="tabpanel" tabindex="0"></pre>
+      <div class="copyrow"><button id="copy">Copy this</button><button id="share">Copy a link to this equation</button></div>
+    </div>
+  </div>
+
+  <section aria-labelledby="game-title">
+    <h2 id="game-title">Can you hear the difference?</h2>
+    <p>Read symbol by symbol, these pairs are easy to mix up. Listen once and pick the equation you heard.</p>
+    <div class="card game">
+      <button class="main" id="hear">Play the equation</button>
+      <p id="spoken" class="quiet" hidden></p>
+      <div class="choices" id="choices"></div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+      <button id="next">Next pair</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="doc-title">
+    <h2 id="doc-title">Read a whole page or a chatbot answer</h2>
+    <p>Paste Markdown or LaTeX. Prose stays as it is, equations become words, and code and prices are left alone.</p>
+    <div class="two">
+      <div class="card"><label for="doc">Your text</label><textarea id="doc" rows="11" spellcheck="false"></textarea></div>
+      <div class="card"><span class="label">What a voice should say</span><p class="reading" id="reading"></p><button id="read">Listen</button></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="use-title">
+    <h2 id="use-title">Put it to work</h2>
+    <p>The same engine runs in Python, in JavaScript, on the command line and inside AI assistants.</p>
+    <div class="card uses"><div class="tabs" role="tablist" aria-label="Ways to use it" id="usetabs"></div><pre id="usecode" role="tabpanel" tabindex="0"></pre></div>
+  </section>
+</main>
+<footer class="wrap">Everything on this page runs in your browser. Nothing you type is sent anywhere by Mathphrase; some browsers use an online voice for speech. MIT licensed. Readings in Spanish, French, German and Hindi are drafts that need native review.</footer>
+<div class="sr" id="status" role="status"></div>
+<script>/*__ENGINE__*/</script>
+<script>
+"use strict";
+const M = window.Mathphrase, $ = (id) => document.getElementById(id);
+const EXAMPLES = [
+  ["Quadratic formula", String.raw`x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}`],
+  ["Gaussian integral", String.raw`\int_{-\infty}^{\infty} e^{-x^2}\,dx=\sqrt{\pi}`],
+  ["Bayes' rule", String.raw`P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}`],
+  ["Softmax", String.raw`\operatorname{softmax}(z)_i=\frac{e^{z_i}}{\sum_{j=1}^{K} e^{z_j}}`],
+  ["Derivative", String.raw`f'(x)=\lim_{h\to 0}\frac{f(x+h)-f(x)}{h}`],
+  ["Matrix", String.raw`\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}`],
+  ["Cases", String.raw`|x|=\begin{cases}x&x\geq 0\\-x&x<0\end{cases}`],
+  ["Maxwell", String.raw`\nabla\times\mathbf{E}=-\frac{\partial\mathbf{B}}{\partial t}`],
+];
+const TONES = { frac: "frac", binom: "frac", root: "root", script: "script", fence: "fence", matrix: "layout", cases: "layout", lines: "layout", over: "script", under: "script", accent: "script" };
+const NAMES = { frac: "Fraction", root: "Root", script: "Power or index", fence: "Brackets", big: "Sum, integral or limit", layout: "Table" };
+const status = (text) => { $("status").textContent = ""; setTimeout(() => ($("status").textContent = text), 30); };
+let state = null, playing = false, tab = "words";
+
+const params = new URLSearchParams(location.hash.slice(1));
+$("latex").value = params.get("q") ?? EXAMPLES[0][1];
+for (const code of M.LANGUAGES) $("lang").add(new Option(M.language(code).name, code));
+if (M.LANGUAGES.includes(params.get("lang"))) $("lang").value = params.get("lang");
+for (const [name, latex] of EXAMPLES) {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.onclick = () => { $("latex").value = latex; update(); };
+  $("examples").append(button);
+}
+
+const options = () => ({ lang: $("lang").value, style: $("style").value });
+const toneOf = (node) => node.kind === "script" && node.kids[0].kind === "big" ? "big" : TONES[node.kind];
+
+function update() {
+  stop();
+  const latex = $("latex").value, problem = $("problem");
+  try {
+    const tree = M.parse(latex), { lang, style } = options();
+    const linked = M.linkedMathml(tree, { display: true, lang });
+    const speech = M.speak(latex, { lang, style });
+    state = { latex, tree, speech, ...linked, walk: new M.Explorer(tree, { lang }), score: M.score(tree, { lang }) };
+    problem.hidden = true;
+    $("equation").innerHTML = linked.markup;
+    $("equation").firstChild.setAttribute("aria-hidden", "true");
+    $("equation").setAttribute("aria-label", `${speech}. Equation explorer: press the down arrow to go inside.`);
+    $("where").textContent = "Select the equation and use the arrow keys to walk through it.";
+    drawScore();
+    $("play").disabled = false;
+  } catch (error) {
+    if (!(error instanceof M.MathError)) throw error;
+    state = null;
+    const line = latex.split("\n")[error.line - 1] ?? "";
+    problem.innerHTML = "";
+    problem.append(sentence(error), Object.assign(document.createElement("pre"), { textContent: `${line}\n${" ".repeat(Math.max(0, error.column - 1))}^` }));
+    problem.hidden = false;
+    $("play").disabled = true;
+  }
+  show();
+}
+function sentence(error) {
+  const detail = error.detail.replaceAll("\\\\", "\\");
+  const text = `${detail[0].toUpperCase()}${detail.slice(1)}`;
+  return `${text}${error.hint ? ` (${error.hint})` : ""}:`;
+}
+
+function drawScore() {
+  const box = $("score"), { words, nodes } = state.score, seen = new Set();
+  box.textContent = "";
+  state.wordSpans = [];
+  if ($("style").value === "structured") {
+    let start = 0;
+    for (const text of state.speech.split(" ")) { if (start) box.append(" "); addWord(box, text, start); start += text.length + 1; }
+    $("legend").textContent = "";
+    return;
+  }
+  // Keep one open element per scope; nest them in the order of the word's path.
+  const open = [];
+  const scopes = (path) => path.filter((id) => toneOf(nodes[id]) && words.filter((w) => w.path.includes(id)).length > 1);
+  words.forEach((word, index) => {
+    const path = scopes(word.path);
+    let keep = 0;
+    while (keep < open.length && open[keep].id === path[keep]) keep++;
+    open.length = keep;
+    if (index) (open.at(-1)?.element ?? box).append(" ");
+    for (const id of path.slice(keep)) {
+      const element = document.createElement("span");
+      element.className = "scope";
+      element.dataset.node = id;
+      element.style.setProperty("--tone", `var(--${toneOf(nodes[id])})`);
+      seen.add(toneOf(nodes[id]));
+      (open.at(-1)?.element ?? box).append(element);
+      open.push({ id, element });
+    }
+    addWord(open.at(-1)?.element ?? box, word.text, word.start);
+  });
+  const height = (element) => 1 + Math.max(0, ...[...element.querySelectorAll(":scope > .scope")].map(height));
+  for (const element of box.querySelectorAll(".scope")) {
+    element.style.setProperty("--drop", `${Math.min(height(element) - 1, 6) * 5 + 1}px`);
+    const node = nodes[element.dataset.node];
+    element.onpointerover = (event) => { event.stopPropagation(); mark(node); };
+    element.onpointerout = () => mark(null);
+  }
+  $("legend").innerHTML = [...seen].map((tone) => `<li style="--tone:var(--${tone})">${NAMES[tone]}</li>`).join("");
+}
+function addWord(parent, text, start) {
+  const element = Object.assign(document.createElement("span"), { className: "word", textContent: text });
+  parent.append(element);
+  state.wordSpans.push({ element, start });
+}
+function mark(node) {
+  $("equation").querySelector(".on")?.classList.remove("on");
+  if (node && node !== state?.tree) $("equation").querySelector(`[data-part="${state.nodes.indexOf(node)}"]`)?.classList.add("on");
+}
+
+$("equation").onkeydown = (event) => {
+  const move = { ArrowDown: "into", ArrowUp: "out", ArrowRight: "next", ArrowLeft: "previous" }[event.key];
+  if (!state || (!move && event.key !== "Enter")) return;
+  event.preventDefault();
+  if (event.key === "Enter") { speak(state.walk.here()); return; }
+  const said = state.walk[move]();
+  mark(state.walk.node);
+  const text = said ?? state.walk.here(), cut = state.walk.depth ? text.indexOf(": ") : -1;
+  $("where").innerHTML = "";
+  $("where").append(Object.assign(document.createElement("b"), { textContent: cut < 0 ? "" : text.slice(0, cut + 2) }), text.slice(cut < 0 ? 0 : cut + 2));
+};
+
+function stop() {
+  window.speechSynthesis?.cancel();
+  playing = false;
+  $("play").textContent = "Listen";
+  document.querySelectorAll(".word.now").forEach((word) => word.classList.remove("now"));
+}
+async function speak(text, onWord) {
+  try { await M.say(text, { lang: $("lang").value, rate: Number($("rate").value), onWord }); return true; }
+  catch (error) { status(`Speech is not available here: ${error.message}`); return false; }
+}
+$("play").onclick = async () => {
+  if (playing) return stop();
+  playing = true;
+  $("play").textContent = "Stop";
+  const current = state;
+  const heard = await speak(state.speech, (at) => {
+    if (state !== current) return;
+    const index = current.wordSpans.findLastIndex((word) => word.start <= at);
+    current.wordSpans.forEach(({ element }, i) => element.classList.toggle("now", i === index));
+  });
+  if (state === current) { stop(); if (!heard) $("where").textContent = "This browser has no speech voice. The words below are what it would say."; }
+};
+
+const OUTPUTS = {
+  words: ["Words", () => state.speech],
+  overview: ["Overview", () => M.overview(state.latex, { lang: $("lang").value })],
+  ssml: ["SSML", () => M.speakSsml(state.latex, options())],
+  mathml: ["MathML", () => M.toMathml(state.latex, { lang: $("lang").value, display: true })],
+  braille: ["Nemeth Braille", () => M.toBraille(state.latex)],
+};
+function makeTabs(box, names, choose) {
+  const buttons = names.map(([key, name]) => {
+    const button = Object.assign(document.createElement("button"), { textContent: name });
+    button.setAttribute("role", "tab");
+    button.onclick = () => select(key);
+    button.onkeydown = (event) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!step) return;
+      const next = (names.findIndex(([k]) => k === key) + step + names.length) % names.length;
+      select(names[next][0]); buttons[next].focus();
+    };
+    box.append(button);
+    return button;
+  });
+  const select = (key) => {
+    buttons.forEach((button, i) => { const on = names[i][0] === key; button.setAttribute("aria-selected", on); button.tabIndex = on ? 0 : -1; });
+    choose(key);
+  };
+  select(names[0][0]);
+}
+function show() {
+  const box = $("output");
+  box.className = tab === "braille" && state ? "dots" : "";
+  try { box.textContent = state ? OUTPUTS[tab][1]() : "Fix the equation above to see its reading."; }
+  catch (error) { box.className = ""; box.textContent = error.message; }
+}
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); status(done); return true; } catch { status("Copying was blocked by the browser."); return false; }
+}
+const flash = async (button, text) => {
+  const label = button.dataset.label ??= button.textContent;
+  button.textContent = (await copy(text, "Copied")) ? "Copied" : "Copying was blocked";
+  setTimeout(() => (button.textContent = label), 1600);
+};
+$("copy").onclick = (event) => flash(event.currentTarget, $("output").textContent);
+$("share").onclick = (event) => {
+  const hash = new URLSearchParams({ q: $("latex").value, lang: $("lang").value });
+  history.replaceState(null, "", `#${hash}`);
+  flash(event.currentTarget, location.href);
+};
+
+const PAIRS = [
+  [String.raw`x^2+y`, String.raw`x^{2+y}`], [String.raw`\frac{1}{x}+y`, String.raw`\frac{1}{x+y}`],
+  [String.raw`\sqrt{x}+y`, String.raw`\sqrt{x+y}`], [String.raw`\frac{a+b}{c}`, String.raw`a+\frac{b}{c}`],
+  [String.raw`a_i+1`, String.raw`a_{i+1}`], [String.raw`\frac{\frac{a}{b}}{c}`, String.raw`\frac{a}{\frac{b}{c}}`],
+  [String.raw`e^{x}y`, String.raw`e^{xy}`], [String.raw`\sum_{i=1}^{n}i+1`, String.raw`\sum_{i=1}^{n+1}i`],
+  [String.raw`2^{n}-1`, String.raw`2^{n-1}`], [String.raw`\sqrt{\sqrt{x}+y}`, String.raw`\sqrt{\sqrt{x+y}}`],
+];
+let round = -1, answer = 0, right = 0, tried = 0, order = PAIRS.map((_, i) => i).sort(() => Math.random() - .5);
+function deal() {
+  round = (round + 1) % PAIRS.length;
+  answer = Math.random() < .5 ? 0 : 1;
+  const pair = PAIRS[order[round]];
+  $("choices").textContent = ""; $("spoken").hidden = true;
+  $("verdict").innerHTML = tried ? `<p class="quiet">${right} of ${tried} right so far</p>` : "";
+  pair.forEach((latex, index) => {
+    const button = document.createElement("button");
+    button.innerHTML = M.toMathml(latex, { display: true });
+    button.setAttribute("aria-label", `Choice ${index + 1}: ${M.speak(latex, { style: "structured" })}`);
+    button.onclick = () => judge(index);
+    $("choices").append(button);
+  });
+}
+const flat = (latex) => { const box = document.createElement("div"); box.innerHTML = M.toMathml(latex); return [...box.textContent.replace(/\s/g, "")].join(" ").replaceAll("√", "root"); };
+function judge(index) {
+  if ($("choices").querySelector(".right")) return;
+  const pair = PAIRS[order[round]], ok = index === answer;
+  tried++; right += ok;
+  [...$("choices").children].forEach((button, i) => button.classList.toggle(i === answer ? "right" : "wrong", i === answer || i === index));
+  const [a, b] = pair.map(flat);
+  const lines = [`${ok ? "Yes." : "Not quite."} You heard: “${M.speak(pair[answer])}”.`, `The other one reads: “${M.speak(pair[1 - answer])}”.`, a === b ? `Symbol by symbol, both are just “${a}”.` : `Symbol by symbol they are “${a}” and “${b}”, with nothing to say where a part ends.`, `${right} of ${tried} right so far`];
+  $("verdict").innerHTML = "";
+  for (const line of lines) $("verdict").append(Object.assign(document.createElement("p"), { textContent: line }));
+}
+$("hear").onclick = async () => {
+  const words = M.speak(PAIRS[order[round]][answer]);
+  try { await M.say(words, { rate: Number($("rate").value) }); }
+  catch { $("spoken").textContent = `No voice in this browser. It would say: “${words}”`; $("spoken").hidden = false; }
+};
+$("next").onclick = deal;
+
+$("doc").value = String.raw`## Compound interest
+
+If you invest $1,000 today at a yearly rate $r$, then after $t$ years you have
+
+$$A = P\left(1+\frac{r}{n}\right)^{nt}$$
+
+where $n$ is how often interest is added. As $n \to \infty$ this approaches $Pe^{rt}$.`;
+const readDoc = () => ($("reading").textContent = M.readText($("doc").value, { lang: $("lang").value }).replace(/^#+ /gm, ""));
+$("doc").oninput = readDoc;
+$("read").onclick = () => speak($("reading").textContent);
+
+const USES = {
+  python: ["Python", `pip install "git+https://github.com/Alind1007/mathphrase"
+
+import mathphrase
+
+mathphrase.speak(r"\\frac{1}{\\sqrt{x}+y}")
+# 'the fraction 1, over the square root of x, end root plus y, end fraction'
+
+mathphrase.read_text(open("notes.md").read())   # a whole document
+mathphrase.to_mathml(r"x^2")                    # accessible MathML
+mathphrase.to_braille(r"x^2")                   # Nemeth Braille`],
+  voice: ["Voice agents", `from mathphrase import MathStream
+
+stream = MathStream()
+for token in llm_tokens:            # any chunks, split anywhere
+    tts.say(stream.feed(token))     # never "dollar sign backslash frac"
+tts.say(stream.flush())`],
+  web: ["Any website", `<script src="mathphrase.min.js" data-enhance><\/script>
+
+<!-- click any KaTeX or MathJax equation to hear it, or write: -->
+<math-phrase>\\frac{a+b}{2}</math-phrase>`],
+  shell: ["Command line", `mathphrase '\\frac{a}{b}'
+mathphrase read notes.md -o notes.txt
+mathphrase say --file chapter.md --wav chapter.wav
+mathphrase explore 'x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}'
+mathphrase check docs/          # fails if an equation cannot be read`],
+  mcp: ["AI assistants (MCP)", `{
+  "mcpServers": {
+    "mathphrase": { "command": "mathphrase", "args": ["mcp"] }
+  }
+}`],
+};
+
+makeTabs($("tabs"), Object.entries(OUTPUTS).map(([k, v]) => [k, v[0]]), (key) => { tab = key; show(); });
+makeTabs($("usetabs"), Object.entries(USES).map(([k, v]) => [k, v[0]]), (key) => ($("usecode").textContent = USES[key][1]));
+$("latex").oninput = update;
+for (const id of ["lang", "style"]) $(id).onchange = () => { update(); readDoc(); };
+update(); readDoc(); deal();
+</script>
+</body>
+</html>

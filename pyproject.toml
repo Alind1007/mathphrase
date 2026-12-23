@@ -1,19 +1,51 @@
 [build-system]
-requires = ["setuptools>=65", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mathphrase"
-version = "0.1.0"
-description = "Render structured LaTeX math as English text for speech synthesis"
+version = "1.0.0"
+description = "Turn LaTeX equations into clear spoken words, Braille and accessible MathML. Offline, no dependencies."
 authors = [{name = "Alind Sharma"}]
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 dependencies = []
+keywords = ["latex", "math", "accessibility", "a11y", "text-to-speech", "tts", "ssml", "mathml", "braille", "nemeth", "voice-agents", "llm", "mcp", "education"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Education",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+
+[project.urls]
+Homepage = "https://github.com/Alind1007/mathphrase"
+Changelog = "https://github.com/Alind1007/mathphrase/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Alind1007/mathphrase/issues"
+Source = "https://github.com/Alind1007/mathphrase"
 
 [project.scripts]
-mathphrase = "mathphrase:main"
+mathphrase = "mathphrase.cli:cli"
 
 [tool.setuptools]
-py-modules = ["mathphrase"]
+packages = ["mathphrase"]
+
+[tool.setuptools.package-data]
+mathphrase = ["data/*.json", "data/*.html", "py.typed"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]

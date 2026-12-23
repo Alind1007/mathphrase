@@ -1,0 +1,16 @@
+{"latex": "x^2+y", "speech": "x squared plus y"}
+{"latex": "x^{2+y}", "speech": "x to the power of 2 plus y end power"}
+{"latex": "\\frac{1}{\\sqrt{x}}+y", "speech": "start fraction 1 over square root of x end root end fraction plus y"}
+{"latex": "\\frac{1}{\\sqrt{x}+y}", "speech": "start fraction 1 over square root of x end root plus y end fraction"}
+{"latex": "\\frac{1}{\\sqrt[3]{x^2}}", "speech": "start fraction 1 over cube root of x squared end root end fraction"}
+{"latex": "a_{i+1}^2+n!!", "speech": "a subscript i plus 1 end subscript squared plus n double factorial"}
+{"latex": "\\sin\\left(\\theta+1\\right)", "speech": "sine open parenthesis theta plus 1 close parenthesis"}
+{"latex": "\\sum_{k=0}^{n} k^2", "speech": "sum lower limit k equals 0 end lower limit upper limit n end upper limit k squared"}
+{"latex": "\\int_0^1 x^2", "speech": "integral lower limit 0 end lower limit upper limit 1 end upper limit x squared"}
+{"latex": "α \\leq \\beta", "speech": "alpha less than or equal to beta"}
+{"latex": "\\binom{n}{k}+\\vec{v}", "speech": "start binomial n choose k end binomial plus vector v end vector"}
+{"latex": "\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}", "speech": "start matrix 2 rows 2 columns row 1 column 1 a end column column 2 b end column end row row 2 column 1 c end column column 2 d end column end row end matrix"}
+{"latex": "\\begin{cases}x&x>0\\\\0&\\text{otherwise}\\end{cases}", "speech": "start cases 2 cases case 1 value x end value condition x greater than 0 end condition end case case 2 value 0 end value condition start text otherwise end text end condition end case end cases"}
+{"latex": "\\operatorname{rank}(A)", "speech": "operator rank end operator open parenthesis A close parenthesis"}
+{"latex": "\\left\\langle x,y\\right\\rangle", "speech": "open angle bracket x comma y close angle bracket"}
+{"latex": "\\mathbb{R}\\ni x", "speech": "blackboard bold R end blackboard bold contains as element x"}

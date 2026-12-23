@@ -1,0 +1,29 @@
+name: Mathphrase check
+description: Find equations in your docs that cannot be read aloud
+branding:
+  icon: volume-2
+  color: blue
+inputs:
+  files:
+    description: Files or folders to check, separated by spaces
+    default: .
+  macros:
+    description: A .tex or .sty file with your macros (optional)
+    default: ""
+  fail:
+    description: Set to "false" to only show warnings
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        MACROS: ${{ inputs.macros }}
+        FAIL: ${{ inputs.fail }}
+        PYTHONPATH: ${{ github.action_path }}
+      run: |
+        read -r -a files <<< "$FILES"
+        options=()
+        if [ -n "$MACROS" ]; then options+=(--macros "$MACROS"); fi
+        python3 -m mathphrase check --format github "${options[@]}" "${files[@]}" || [ "$FAIL" = "false" ]
