@@ -4,17 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mathphrase"
-version = "0.2.0"
-description = "Offline LaTeX-to-English speech text with explicit mathematical structure"
+version = "1.0.0"
+description = "Turn LaTeX equations into clear spoken words, Braille and accessible MathML. Offline, no dependencies."
 authors = [{name = "Alind Sharma"}]
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
 dependencies = []
-keywords = ["latex", "math", "accessibility", "speech", "ssml", "education"]
+keywords = ["latex", "math", "accessibility", "a11y", "text-to-speech", "tts", "ssml", "mathml", "braille", "nemeth", "voice-agents", "llm", "mcp", "education"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Education",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
@@ -30,14 +30,18 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://github.com/Alind1007/mathphrase"
+Changelog = "https://github.com/Alind1007/mathphrase/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Alind1007/mathphrase/issues"
 Source = "https://github.com/Alind1007/mathphrase"
 
 [project.scripts]
-mathphrase = "mathphrase:cli"
+mathphrase = "mathphrase.cli:cli"
 
 [tool.setuptools]
-py-modules = ["mathphrase"]
+packages = ["mathphrase"]
+
+[tool.setuptools.package-data]
+mathphrase = ["data/*.json", "data/*.html", "py.typed"]
 
 [tool.ruff]
 target-version = "py310"

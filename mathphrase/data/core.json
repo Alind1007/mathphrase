@@ -1,0 +1,1276 @@
+{
+ "symbols": {
+  "+": [
+   "+",
+   "bin",
+   "⠬"
+  ],
+  "-": [
+   "−",
+   "bin",
+   "⠤"
+  ],
+  "\\times": [
+   "×",
+   "bin",
+   "⠈⠡"
+  ],
+  "\\cdot": [
+   "⋅",
+   "bin",
+   "⠡"
+  ],
+  "/": [
+   "/",
+   "bin",
+   "⠸⠌"
+  ],
+  "\\div": [
+   "÷",
+   "bin",
+   "⠨⠌"
+  ],
+  "\\pm": [
+   "±",
+   "bin",
+   "⠬⠤"
+  ],
+  "\\mp": [
+   "∓",
+   "bin",
+   "⠤⠬"
+  ],
+  "\\oplus": [
+   "⊕",
+   "bin",
+   "⠫⠉⠸⠫⠬⠻"
+  ],
+  "\\otimes": [
+   "⊗",
+   "bin",
+   "⠫⠉⠸⠫⠈⠡⠻"
+  ],
+  "\\odot": [
+   "⊙",
+   "bin",
+   "⠫⠉⠸⠫⠡⠻"
+  ],
+  "\\ominus": [
+   "⊖",
+   "bin",
+   "⠫⠉⠸⠫⠤⠻"
+  ],
+  "\\circ": [
+   "∘",
+   "bin",
+   "⠨⠡"
+  ],
+  "\\wedge": [
+   "∧",
+   "bin",
+   "⠈⠩"
+  ],
+  "\\vee": [
+   "∨",
+   "bin",
+   "⠈⠬"
+  ],
+  "\\cup": [
+   "∪",
+   "bin",
+   "⠨⠬"
+  ],
+  "\\cap": [
+   "∩",
+   "bin",
+   "⠨⠩"
+  ],
+  "\\setminus": [
+   "∖",
+   "bin",
+   "⠸⠡"
+  ],
+  "\\star": [
+   "⋆",
+   "bin",
+   ""
+  ],
+  "\\dagger": [
+   "†",
+   "bin",
+   "⠸⠻"
+  ],
+  "\\ddagger": [
+   "‡",
+   "bin",
+   "⠸⠸⠻"
+  ],
+  "\\bmod": [
+   "mod",
+   "bin",
+   "⠍⠐⠕⠐⠙⠀"
+  ],
+  "=": [
+   "=",
+   "rel",
+   "⠀⠨⠅⠀"
+  ],
+  "<": [
+   "<",
+   "rel",
+   "⠀⠐⠅⠀"
+  ],
+  ">": [
+   ">",
+   "rel",
+   "⠀⠨⠂⠀"
+  ],
+  "\\leq": [
+   "≤",
+   "rel",
+   "⠀⠐⠅⠱⠀"
+  ],
+  "\\geq": [
+   "≥",
+   "rel",
+   "⠀⠨⠂⠱⠀"
+  ],
+  "\\neq": [
+   "≠",
+   "rel",
+   "⠀⠌⠨⠅⠀"
+  ],
+  "\\ll": [
+   "≪",
+   "rel",
+   "⠀⠐⠅⠈⠐⠅⠻⠀"
+  ],
+  "\\gg": [
+   "≫",
+   "rel",
+   "⠀⠨⠂⠈⠨⠂⠻⠀"
+  ],
+  "\\approx": [
+   "≈",
+   "rel",
+   "⠀⠈⠱⠈⠱⠀"
+  ],
+  "\\equiv": [
+   "≡",
+   "rel",
+   "⠀⠸⠇⠀"
+  ],
+  "\\cong": [
+   "≅",
+   "rel",
+   "⠀⠈⠱⠨⠅⠀"
+  ],
+  "\\sim": [
+   "∼",
+   "rel",
+   "⠀⠈⠱⠀"
+  ],
+  "\\simeq": [
+   "≃",
+   "rel",
+   "⠀⠈⠱⠱⠀"
+  ],
+  "\\propto": [
+   "∝",
+   "rel",
+   "⠀⠰⠆⠀"
+  ],
+  "\\coloneqq": [
+   "≔",
+   "rel",
+   "⠀⠐⠂⠨⠅⠀"
+  ],
+  "\\doteq": [
+   "≐",
+   "rel",
+   "⠀⠐⠨⠅⠣⠡⠻⠀"
+  ],
+  "\\asymp": [
+   "≍",
+   "rel",
+   "⠀⠈⠣⠠⠣⠀"
+  ],
+  "\\prec": [
+   "≺",
+   "rel",
+   "⠀⠨⠐⠅⠀"
+  ],
+  "\\succ": [
+   "≻",
+   "rel",
+   "⠀⠨⠨⠂⠀"
+  ],
+  "\\preceq": [
+   "⪯",
+   "rel",
+   "⠀⠨⠐⠅⠱⠀"
+  ],
+  "\\succeq": [
+   "⪰",
+   "rel",
+   "⠀⠨⠨⠂⠱⠀"
+  ],
+  "\\perp": [
+   "⊥",
+   "rel",
+   "⠫⠏"
+  ],
+  "\\parallel": [
+   "∥",
+   "rel",
+   "⠫⠇"
+  ],
+  "\\mid": [
+   "∣",
+   "rel",
+   "⠳"
+  ],
+  "\\nmid": [
+   "∤",
+   "rel",
+   "⠌⠳"
+  ],
+  "\\in": [
+   "∈",
+   "rel",
+   "⠀⠈⠑⠀"
+  ],
+  "\\notin": [
+   "∉",
+   "rel",
+   "⠀⠌⠈⠑⠀"
+  ],
+  "\\ni": [
+   "∋",
+   "rel",
+   "⠀⠈⠢⠀"
+  ],
+  "\\subset": [
+   "⊂",
+   "rel",
+   "⠀⠸⠐⠅⠀"
+  ],
+  "\\subseteq": [
+   "⊆",
+   "rel",
+   "⠀⠸⠐⠅⠱⠀"
+  ],
+  "\\supset": [
+   "⊃",
+   "rel",
+   "⠀⠸⠨⠂⠀"
+  ],
+  "\\supseteq": [
+   "⊇",
+   "rel",
+   "⠀⠸⠨⠂⠱⠀"
+  ],
+  "\\nsubseteq": [
+   "⊈",
+   "rel",
+   "⠀⠌⠸⠐⠅⠱⠀"
+  ],
+  "\\vdash": [
+   "⊢",
+   "rel",
+   ""
+  ],
+  "\\models": [
+   "⊨",
+   "rel",
+   ""
+  ],
+  "\\to": [
+   "→",
+   "rel",
+   "⠀⠫⠕⠀"
+  ],
+  "\\rightarrow": [
+   "→",
+   "rel",
+   "⠀⠫⠕⠀"
+  ],
+  "\\leftarrow": [
+   "←",
+   "rel",
+   "⠀⠫⠪⠒⠒⠀"
+  ],
+  "\\leftrightarrow": [
+   "↔",
+   "rel",
+   "⠀⠫⠪⠒⠒⠕⠀"
+  ],
+  "\\uparrow": [
+   "↑",
+   "rel",
+   "⠀⠫⠣⠒⠒⠕⠀"
+  ],
+  "\\downarrow": [
+   "↓",
+   "rel",
+   "⠀⠫⠩⠒⠒⠕⠀"
+  ],
+  "\\longrightarrow": [
+   "⟶",
+   "rel",
+   "⠀⠫⠕⠀"
+  ],
+  "\\hookrightarrow": [
+   "↪",
+   "rel",
+   "⠀⠫⠠⠪⠒⠒⠕⠀"
+  ],
+  "\\twoheadrightarrow": [
+   "↠",
+   "rel",
+   "⠀⠫⠒⠒⠕⠕⠀"
+  ],
+  "\\rightharpoonup": [
+   "⇀",
+   "rel",
+   "⠀⠫⠒⠒⠈⠕⠀"
+  ],
+  "\\rightleftharpoons": [
+   "⇌",
+   "rel",
+   "⠀⠫⠒⠒⠈⠕⠫⠈⠪⠒⠒⠀"
+  ],
+  "\\mapsto": [
+   "↦",
+   "rel",
+   "⠀⠫⠳⠒⠒⠕⠀"
+  ],
+  "\\implies": [
+   "⟹",
+   "rel",
+   "⠀⠫⠶⠶⠕⠀"
+  ],
+  "\\impliedby": [
+   "⟸",
+   "rel",
+   ""
+  ],
+  "\\iff": [
+   "⟺",
+   "rel",
+   "⠀⠫⠪⠶⠶⠕⠀"
+  ],
+  "\\therefore": [
+   "∴",
+   "rel",
+   "⠠⠡"
+  ],
+  "\\because": [
+   "∵",
+   "rel",
+   "⠈⠌"
+  ],
+  ",": [
+   ",",
+   "punct",
+   "⠠⠀"
+  ],
+  ";": [
+   ";",
+   "punct",
+   "⠸⠆⠀"
+  ],
+  ":": [
+   ":",
+   "punct",
+   "⠀⠐⠂⠀"
+  ],
+  ".": [
+   ".",
+   "punct",
+   "⠸⠲"
+  ],
+  "\\ldots": [
+   "…",
+   "ord",
+   "⠀⠄⠄⠄⠀"
+  ],
+  "\\cdots": [
+   "⋯",
+   "ord",
+   "⠀⠄⠄⠄⠀"
+  ],
+  "\\vdots": [
+   "⋮",
+   "ord",
+   "⠀⠣⠄⠄⠄⠀"
+  ],
+  "\\ddots": [
+   "⋱",
+   "ord",
+   "⠀⠰⠄⠄⠄⠀"
+  ],
+  "\\infty": [
+   "∞",
+   "ord",
+   "⠠⠿"
+  ],
+  "\\partial": [
+   "∂",
+   "ord",
+   "⠈⠙"
+  ],
+  "\\nabla": [
+   "∇",
+   "ord",
+   "⠨⠫"
+  ],
+  "\\emptyset": [
+   "∅",
+   "ord",
+   "⠸⠴"
+  ],
+  "\\forall": [
+   "∀",
+   "ord",
+   "⠈⠯"
+  ],
+  "\\exists": [
+   "∃",
+   "ord",
+   "⠈⠿"
+  ],
+  "\\nexists": [
+   "∄",
+   "ord",
+   "⠌⠈⠿"
+  ],
+  "\\neg": [
+   "¬",
+   "ord",
+   ""
+  ],
+  "\\hbar": [
+   "ℏ",
+   "ord",
+   ""
+  ],
+  "\\ell": [
+   "ℓ",
+   "ord",
+   "⠈⠰⠇"
+  ],
+  "\\Re": [
+   "ℜ",
+   "ord",
+   "⠸⠠⠗"
+  ],
+  "\\Im": [
+   "ℑ",
+   "ord",
+   "⠸⠠⠊"
+  ],
+  "\\aleph": [
+   "ℵ",
+   "ord",
+   "⠠⠠⠁"
+  ],
+  "\\wp": [
+   "℘",
+   "ord",
+   ""
+  ],
+  "\\imath": [
+   "ı",
+   "ord",
+   ""
+  ],
+  "\\jmath": [
+   "ȷ",
+   "ord",
+   ""
+  ],
+  "\\top": [
+   "⊤",
+   "ord",
+   ""
+  ],
+  "\\angle": [
+   "∠",
+   "ord",
+   "⠫⠪"
+  ],
+  "\\triangle": [
+   "△",
+   "ord",
+   "⠀⠫⠞⠀"
+  ],
+  "\\square": [
+   "□",
+   "ord",
+   "⠀⠫⠲⠀"
+  ],
+  "\\blacksquare": [
+   "∎",
+   "ord",
+   "⠀⠫⠸⠲⠀"
+  ],
+  "\\checkmark": [
+   "✓",
+   "ord",
+   ""
+  ],
+  "\\degree": [
+   "°",
+   "ord",
+   "⠘⠨⠡"
+  ],
+  "\\%": [
+   "%",
+   "ord",
+   "⠈⠴"
+  ],
+  "\\$": [
+   "$",
+   "ord",
+   "⠈⠎"
+  ],
+  "\\#": [
+   "#",
+   "ord",
+   "⠨⠼"
+  ],
+  "\\&": [
+   "&",
+   "ord",
+   "⠸⠯"
+  ],
+  "\\_": [
+   "_",
+   "ord",
+   "⠤"
+  ],
+  "\\prime": [
+   "′",
+   "ord",
+   "⠄"
+  ],
+  "\\backslash": [
+   "\\",
+   "ord",
+   "⠸⠡"
+  ],
+  "\\ltimes": [
+   "⋉",
+   "bin",
+   ""
+  ],
+  "\\rtimes": [
+   "⋊",
+   "bin",
+   "⠈⠡⠳"
+  ],
+  "\\nrightarrow": [
+   "↛",
+   "rel",
+   "⠀⠳⠈⠫⠒⠒⠕⠻⠀"
+  ],
+  "\\sqcup": [
+   "⊔",
+   "bin",
+   ""
+  ],
+  "\\sqcap": [
+   "⊓",
+   "bin",
+   ""
+  ],
+  "\\lhd": [
+   "⊲",
+   "rel",
+   ""
+  ],
+  "\\rhd": [
+   "⊳",
+   "rel",
+   ""
+  ],
+  "\\Diamond": [
+   "⋄",
+   "ord",
+   "⠀⠫⠙⠀"
+  ],
+  "\\surd": [
+   "√",
+   "ord",
+   ""
+  ],
+  "\\S": [
+   "§",
+   "ord",
+   "⠈⠠⠎"
+  ],
+  "\\eth": [
+   "ð",
+   "ord",
+   ""
+  ],
+  "\\mho": [
+   "℧",
+   "ord",
+   ""
+  ],
+  "?": [
+   "?",
+   "ord",
+   ""
+  ],
+  "\\amalg": [
+   "⨿",
+   "bin",
+   ""
+  ],
+  "\\sharp": [
+   "♯",
+   "ord",
+   ""
+  ],
+  "\\flat": [
+   "♭",
+   "ord",
+   ""
+  ],
+  "\\natural": [
+   "♮",
+   "ord",
+   ""
+  ],
+  "\\leadsto": [
+   "⇝",
+   "rel",
+   ""
+  ],
+  "\\nleq": [
+   "≰",
+   "rel",
+   ""
+  ],
+  "\\ngeq": [
+   "≱",
+   "rel",
+   ""
+  ],
+  "\\lesssim": [
+   "≲",
+   "rel",
+   ""
+  ],
+  "\\gtrsim": [
+   "≳",
+   "rel",
+   ""
+  ],
+  "\\subsetneq": [
+   "⊊",
+   "rel",
+   ""
+  ],
+  "\\boxtimes": [
+   "⊠",
+   "bin",
+   ""
+  ]
+ },
+ "functions": {
+  "\\sin": "sin",
+  "\\cos": "cos",
+  "\\tan": "tan",
+  "\\cot": "cot",
+  "\\sec": "sec",
+  "\\csc": "csc",
+  "\\arcsin": "arcsin",
+  "\\arccos": "arccos",
+  "\\arctan": "arctan",
+  "\\sinh": "sinh",
+  "\\cosh": "cosh",
+  "\\tanh": "tanh",
+  "\\coth": "coth",
+  "\\log": "log",
+  "\\ln": "ln",
+  "\\lg": "lg",
+  "\\exp": "exp",
+  "\\det": "det",
+  "\\gcd": "gcd",
+  "\\dim": "dim",
+  "\\ker": "ker",
+  "\\deg": "deg",
+  "\\arg": "arg",
+  "\\hom": "hom",
+  "\\Pr": "Pr"
+ },
+ "limits": {
+  "\\sum": "∑",
+  "\\prod": "∏",
+  "\\coprod": "∐",
+  "\\int": "∫",
+  "\\iint": "∬",
+  "\\iiint": "∭",
+  "\\oint": "∮",
+  "\\lim": "lim",
+  "\\limsup": "lim sup",
+  "\\liminf": "lim inf",
+  "\\min": "min",
+  "\\max": "max",
+  "\\inf": "inf",
+  "\\sup": "sup",
+  "\\argmin": "arg min",
+  "\\argmax": "arg max",
+  "\\bigcup": "⋃",
+  "\\bigcap": "⋂",
+  "\\bigoplus": "⨁",
+  "\\bigotimes": "⨂",
+  "\\bigwedge": "⋀",
+  "\\bigvee": "⋁",
+  "\\varinjlim": "colim",
+  "\\varprojlim": "proj lim",
+  "\\bigsqcup": "⨆"
+ },
+ "aliases": {
+  "−": "-",
+  "*": "\\times",
+  "×": "\\times",
+  "\\ast": "\\times",
+  "·": "\\cdot",
+  "⋅": "\\cdot",
+  "\\bullet": "\\cdot",
+  "\\slash": "/",
+  "÷": "\\div",
+  "±": "\\pm",
+  "∓": "\\mp",
+  "⊕": "\\oplus",
+  "⊗": "\\otimes",
+  "⊙": "\\odot",
+  "\\circledast": "\\odot",
+  "⊖": "\\ominus",
+  "∘": "\\circ",
+  "∧": "\\wedge",
+  "\\land": "\\wedge",
+  "∨": "\\vee",
+  "\\lor": "\\vee",
+  "∪": "\\cup",
+  "∩": "\\cap",
+  "∖": "\\setminus",
+  "\\smallsetminus": "\\setminus",
+  "⋆": "\\star",
+  "\\bigstar": "\\star",
+  "★": "\\star",
+  "†": "\\dagger",
+  "\\dag": "\\dagger",
+  "‡": "\\ddagger",
+  "\\mod": "\\bmod",
+  "\\lt": "<",
+  "\\gt": ">",
+  "\\le": "\\leq",
+  "\\leqslant": "\\leq",
+  "≤": "\\leq",
+  "\\ge": "\\geq",
+  "\\geqslant": "\\geq",
+  "≥": "\\geq",
+  "\\ne": "\\neq",
+  "≠": "\\neq",
+  "≪": "\\ll",
+  "≫": "\\gg",
+  "≈": "\\approx",
+  "\\thickapprox": "\\approx",
+  "≡": "\\equiv",
+  "≅": "\\cong",
+  "∼": "\\sim",
+  "\\thicksim": "\\sim",
+  "≃": "\\simeq",
+  "∝": "\\propto",
+  "\\varpropto": "\\propto",
+  "≔": "\\coloneqq",
+  "\\coloneq": "\\coloneqq",
+  "\\triangleq": "\\coloneqq",
+  "≐": "\\doteq",
+  "≍": "\\asymp",
+  "≺": "\\prec",
+  "≻": "\\succ",
+  "⪯": "\\preceq",
+  "≼": "\\preceq",
+  "\\preccurlyeq": "\\preceq",
+  "⪰": "\\succeq",
+  "≽": "\\succeq",
+  "\\succcurlyeq": "\\succeq",
+  "⊥": "\\perp",
+  "\\bot": "\\perp",
+  "∥": "\\parallel",
+  "∣": "\\mid",
+  "∤": "\\nmid",
+  "∈": "\\in",
+  "\\isin": "\\in",
+  "∉": "\\notin",
+  "∋": "\\ni",
+  "⊂": "\\subset",
+  "⊆": "\\subseteq",
+  "\\subseteqq": "\\subseteq",
+  "⊃": "\\supset",
+  "⊇": "\\supseteq",
+  "\\supseteqq": "\\supseteq",
+  "⊈": "\\nsubseteq",
+  "⊢": "\\vdash",
+  "⊨": "\\models",
+  "\\vDash": "\\models",
+  "→": "\\rightarrow",
+  "←": "\\leftarrow",
+  "\\gets": "\\leftarrow",
+  "↔": "\\leftrightarrow",
+  "↑": "\\uparrow",
+  "↓": "\\downarrow",
+  "⟶": "\\longrightarrow",
+  "↪": "\\hookrightarrow",
+  "↠": "\\twoheadrightarrow",
+  "⇀": "\\rightharpoonup",
+  "⇌": "\\rightleftharpoons",
+  "↦": "\\mapsto",
+  "\\longmapsto": "\\mapsto",
+  "⇒": "\\implies",
+  "\\Rightarrow": "\\implies",
+  "⟹": "\\implies",
+  "\\Longrightarrow": "\\implies",
+  "⇐": "\\impliedby",
+  "\\Leftarrow": "\\impliedby",
+  "⟸": "\\impliedby",
+  "\\Longleftarrow": "\\impliedby",
+  "⇔": "\\iff",
+  "\\Leftrightarrow": "\\iff",
+  "⟺": "\\iff",
+  "\\Longleftrightarrow": "\\iff",
+  "∴": "\\therefore",
+  "∵": "\\because",
+  "\\colon": ":",
+  "\\vcentcolon": ":",
+  "…": "\\ldots",
+  "\\dots": "\\ldots",
+  "\\dotsc": "\\ldots",
+  "\\dotso": "\\ldots",
+  "⋯": "\\cdots",
+  "\\dotsb": "\\cdots",
+  "\\dotsm": "\\cdots",
+  "⋮": "\\vdots",
+  "⋱": "\\ddots",
+  "∞": "\\infty",
+  "∂": "\\partial",
+  "∇": "\\nabla",
+  "\\varnothing": "\\emptyset",
+  "∅": "\\emptyset",
+  "∀": "\\forall",
+  "∃": "\\exists",
+  "∄": "\\nexists",
+  "¬": "\\neg",
+  "\\lnot": "\\neg",
+  "ℏ": "\\hbar",
+  "ℓ": "\\ell",
+  "ℜ": "\\Re",
+  "ℑ": "\\Im",
+  "ℵ": "\\aleph",
+  "℘": "\\wp",
+  "ı": "\\imath",
+  "ȷ": "\\jmath",
+  "⊤": "\\top",
+  "\\intercal": "\\top",
+  "∠": "\\angle",
+  "△": "\\triangle",
+  "\\vartriangle": "\\triangle",
+  "□": "\\square",
+  "\\Box": "\\square",
+  "■": "\\blacksquare",
+  "∎": "\\blacksquare",
+  "\\qed": "\\blacksquare",
+  "✓": "\\checkmark",
+  "°": "\\degree",
+  "′": "\\prime",
+  "⋉": "\\ltimes",
+  "⋊": "\\rtimes",
+  "↛": "\\nrightarrow",
+  "⊔": "\\sqcup",
+  "⊓": "\\sqcap",
+  "\\triangleleft": "\\lhd",
+  "\\vartriangleleft": "\\lhd",
+  "⊲": "\\lhd",
+  "◁": "\\lhd",
+  "\\triangleright": "\\rhd",
+  "⊳": "\\rhd",
+  "▷": "\\rhd",
+  "\\diamond": "\\Diamond",
+  "◇": "\\Diamond",
+  "⋄": "\\Diamond",
+  "√": "\\surd",
+  "§": "\\S",
+  "ð": "\\eth",
+  "℧": "\\mho",
+  "⨿": "\\amalg",
+  "♯": "\\sharp",
+  "♭": "\\flat",
+  "♮": "\\natural",
+  "⇝": "\\leadsto",
+  "\\rightsquigarrow": "\\leadsto",
+  "≰": "\\nleq",
+  "≱": "\\ngeq",
+  "≲": "\\lesssim",
+  "≳": "\\gtrsim",
+  "⊊": "\\subsetneq",
+  "⊠": "\\boxtimes",
+  "∑": "\\sum",
+  "∏": "\\prod",
+  "∐": "\\coprod",
+  "∫": "\\int",
+  "\\smallint": "\\int",
+  "∬": "\\iint",
+  "∭": "\\iiint",
+  "∮": "\\oint",
+  "\\varlimsup": "\\limsup",
+  "\\varliminf": "\\liminf",
+  "⋃": "\\bigcup",
+  "⋂": "\\bigcap",
+  "⨁": "\\bigoplus",
+  "⨂": "\\bigotimes",
+  "\\injlim": "\\varinjlim",
+  "\\colim": "\\varinjlim",
+  "\\projlim": "\\varprojlim",
+  "⨆": "\\bigsqcup",
+  "α": "\\alpha",
+  "Α": "\\Alpha",
+  "β": "\\beta",
+  "Β": "\\Beta",
+  "γ": "\\gamma",
+  "Γ": "\\Gamma",
+  "δ": "\\delta",
+  "Δ": "\\Delta",
+  "ε": "\\epsilon",
+  "Ε": "\\Epsilon",
+  "ζ": "\\zeta",
+  "Ζ": "\\Zeta",
+  "η": "\\eta",
+  "Η": "\\Eta",
+  "θ": "\\theta",
+  "Θ": "\\Theta",
+  "ι": "\\iota",
+  "Ι": "\\Iota",
+  "κ": "\\kappa",
+  "Κ": "\\Kappa",
+  "λ": "\\lambda",
+  "Λ": "\\Lambda",
+  "μ": "\\mu",
+  "Μ": "\\Mu",
+  "ν": "\\nu",
+  "Ν": "\\Nu",
+  "ξ": "\\xi",
+  "Ξ": "\\Xi",
+  "ο": "\\omicron",
+  "Ο": "\\Omicron",
+  "π": "\\pi",
+  "Π": "\\Pi",
+  "ρ": "\\rho",
+  "Ρ": "\\Rho",
+  "σ": "\\sigma",
+  "Σ": "\\Sigma",
+  "τ": "\\tau",
+  "Τ": "\\Tau",
+  "υ": "\\upsilon",
+  "Υ": "\\Upsilon",
+  "φ": "\\phi",
+  "Φ": "\\Phi",
+  "χ": "\\chi",
+  "Χ": "\\Chi",
+  "ψ": "\\psi",
+  "Ψ": "\\Psi",
+  "ω": "\\omega",
+  "Ω": "\\Omega",
+  "ϵ": "\\varepsilon",
+  "ϑ": "\\vartheta",
+  "ϖ": "\\varpi",
+  "ϱ": "\\varrho",
+  "ς": "\\varsigma",
+  "ϕ": "\\varphi",
+  "ϰ": "\\varkappa",
+  "µ": "\\mu"
+ },
+ "greek": {
+  "\\alpha": [
+   "α",
+   "alpha",
+   ""
+  ],
+  "\\Alpha": [
+   "Α",
+   "alpha",
+   "capital"
+  ],
+  "\\beta": [
+   "β",
+   "beta",
+   ""
+  ],
+  "\\Beta": [
+   "Β",
+   "beta",
+   "capital"
+  ],
+  "\\gamma": [
+   "γ",
+   "gamma",
+   ""
+  ],
+  "\\Gamma": [
+   "Γ",
+   "gamma",
+   "capital"
+  ],
+  "\\delta": [
+   "δ",
+   "delta",
+   ""
+  ],
+  "\\Delta": [
+   "Δ",
+   "delta",
+   "capital"
+  ],
+  "\\epsilon": [
+   "ε",
+   "epsilon",
+   ""
+  ],
+  "\\Epsilon": [
+   "Ε",
+   "epsilon",
+   "capital"
+  ],
+  "\\zeta": [
+   "ζ",
+   "zeta",
+   ""
+  ],
+  "\\Zeta": [
+   "Ζ",
+   "zeta",
+   "capital"
+  ],
+  "\\eta": [
+   "η",
+   "eta",
+   ""
+  ],
+  "\\Eta": [
+   "Η",
+   "eta",
+   "capital"
+  ],
+  "\\theta": [
+   "θ",
+   "theta",
+   ""
+  ],
+  "\\Theta": [
+   "Θ",
+   "theta",
+   "capital"
+  ],
+  "\\iota": [
+   "ι",
+   "iota",
+   ""
+  ],
+  "\\Iota": [
+   "Ι",
+   "iota",
+   "capital"
+  ],
+  "\\kappa": [
+   "κ",
+   "kappa",
+   ""
+  ],
+  "\\Kappa": [
+   "Κ",
+   "kappa",
+   "capital"
+  ],
+  "\\lambda": [
+   "λ",
+   "lambda",
+   ""
+  ],
+  "\\Lambda": [
+   "Λ",
+   "lambda",
+   "capital"
+  ],
+  "\\mu": [
+   "μ",
+   "mu",
+   ""
+  ],
+  "\\Mu": [
+   "Μ",
+   "mu",
+   "capital"
+  ],
+  "\\nu": [
+   "ν",
+   "nu",
+   ""
+  ],
+  "\\Nu": [
+   "Ν",
+   "nu",
+   "capital"
+  ],
+  "\\xi": [
+   "ξ",
+   "xi",
+   ""
+  ],
+  "\\Xi": [
+   "Ξ",
+   "xi",
+   "capital"
+  ],
+  "\\omicron": [
+   "ο",
+   "omicron",
+   ""
+  ],
+  "\\Omicron": [
+   "Ο",
+   "omicron",
+   "capital"
+  ],
+  "\\pi": [
+   "π",
+   "pi",
+   ""
+  ],
+  "\\Pi": [
+   "Π",
+   "pi",
+   "capital"
+  ],
+  "\\rho": [
+   "ρ",
+   "rho",
+   ""
+  ],
+  "\\Rho": [
+   "Ρ",
+   "rho",
+   "capital"
+  ],
+  "\\sigma": [
+   "σ",
+   "sigma",
+   ""
+  ],
+  "\\Sigma": [
+   "Σ",
+   "sigma",
+   "capital"
+  ],
+  "\\tau": [
+   "τ",
+   "tau",
+   ""
+  ],
+  "\\Tau": [
+   "Τ",
+   "tau",
+   "capital"
+  ],
+  "\\upsilon": [
+   "υ",
+   "upsilon",
+   ""
+  ],
+  "\\Upsilon": [
+   "Υ",
+   "upsilon",
+   "capital"
+  ],
+  "\\phi": [
+   "φ",
+   "phi",
+   ""
+  ],
+  "\\Phi": [
+   "Φ",
+   "phi",
+   "capital"
+  ],
+  "\\chi": [
+   "χ",
+   "chi",
+   ""
+  ],
+  "\\Chi": [
+   "Χ",
+   "chi",
+   "capital"
+  ],
+  "\\psi": [
+   "ψ",
+   "psi",
+   ""
+  ],
+  "\\Psi": [
+   "Ψ",
+   "psi",
+   "capital"
+  ],
+  "\\omega": [
+   "ω",
+   "omega",
+   ""
+  ],
+  "\\Omega": [
+   "Ω",
+   "omega",
+   "capital"
+  ],
+  "\\varepsilon": [
+   "ϵ",
+   "epsilon",
+   "variant"
+  ],
+  "\\vartheta": [
+   "ϑ",
+   "theta",
+   "variant"
+  ],
+  "\\varpi": [
+   "ϖ",
+   "pi",
+   "variant"
+  ],
+  "\\varrho": [
+   "ϱ",
+   "rho",
+   "variant"
+  ],
+  "\\varsigma": [
+   "ς",
+   "sigma",
+   "variant"
+  ],
+  "\\varphi": [
+   "ϕ",
+   "phi",
+   "variant"
+  ],
+  "\\varkappa": [
+   "ϰ",
+   "kappa",
+   "variant"
+  ]
+ }
+}
