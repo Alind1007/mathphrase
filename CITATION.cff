@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: If you use Mathphrase in your work, please cite it.
+title: Mathphrase
+abstract: Turns LaTeX equations into clear spoken words, Braille and accessible MathML.
+type: software
+authors:
+  - given-names: Alind
+    family-names: Sharma
+license: MIT
+repository-code: https://github.com/Alind1007/mathphrase
+version: 1.0.0

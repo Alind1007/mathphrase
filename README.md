@@ -1,175 +1,150 @@
 # Mathphrase
 
-**Hear the structure of mathematics, not just the symbols.**
-
-Mathphrase converts LaTeX equations into English speech text, with explicit
-boundaries for fractions, roots, powers, limits, matrices, and piecewise expressions.
-It runs entirely offline, with no runtime dependencies, model downloads, or API keys.
+**Hear the shape of an equation.** Mathphrase turns LaTeX into clear spoken words, Braille and accessible MathML.
 
 [![Test](https://github.com/Alind1007/mathphrase/actions/workflows/test.yml/badge.svg)](https://github.com/Alind1007/mathphrase/actions/workflows/test.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-**[Try the offline audio-and-text showcase](docs/demo.html)** (download and open
-locally; no Python installation needed) · **[36-reading contrast evaluation](examples/contrast_pairs.jsonl)**
+![The quadratic formula being read aloud. Each spoken word lights up, and coloured lines show which words belong to the fraction, the root and the power.](docs/media/scope.gif)
 
-### Why it matters
+**[Watch the 95-second demo with sound](docs/media/mathphrase-demo.mp4)** ·
+**[Download the playground](docs/index.html)** and open it in a browser ·
+[Use cases](docs/USE_CASES.md) · [How it compares](docs/COMPARISON.md)
 
-Reading symbols one by one can hide the difference between expressions that sound
-similar but mean different things.
+## The problem
 
-| LaTeX | Mathphrase reads |
+Read these symbol by symbol and they sound the same: "root x plus y".
+
+| Equation | Mathphrase says |
 | --- | --- |
-| `x^2+y` | x squared plus y |
-| `x^{2+y}` | x to the power of 2 plus y end power |
-| `\frac{1}{\sqrt{x}}+y` | start fraction 1 over square root of x end root end fraction plus y |
-| `\frac{1}{\sqrt{x}+y}` | start fraction 1 over square root of x end root plus y end fraction |
+| `\sqrt{x}+y` | the square root of x, end root plus y |
+| `\sqrt{x+y}` | the square root of x plus y, end root |
 
-The listener can hear which operation finishes first. Mathphrase deliberately
-preserves the written structure rather than simplifying or solving the expression.
-For a complete MathML-based accessibility stack, see mature projects such as
-[MathCAT](https://github.com/daisy/MathCAT) and [Speech Rule Engine](https://github.com/speech-rule-engine/speech-rule-engine).
-Mathphrase is a focused complement: direct LaTeX input, simple offline Python
-integration, and explicit errors for unsupported syntax.
+If you cannot see the page, those last two words are the whole difference. Screen readers, voice
+assistants and audiobooks need them, and a language model's `$\frac{1}{n}$` needs them too.
 
-## Quick start
-
-Python 3.10 or newer. Install from the repository into a virtual environment
-(this requires access to GitHub at install time; reading equations does not):
+## Start in one minute
 
 ```sh
-python -m pip install "git+https://github.com/Alind1007/mathphrase.git"
-mathphrase 'x^2+y^2=z^2'
+pip install "git+https://github.com/Alind1007/mathphrase"
+mathphrase 'x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}'
 ```
 
 ```text
-x squared plus y squared equals z squared
+x equals the fraction negative b plus or minus the square root of b squared minus 4 a c, end root, over 2 a, end fraction
 ```
-
-From a cloned source checkout, use `python -m pip install .`, or run
-`python -m mathphrase 'x^2+y^2'` directly without installing anything.
-Pass negative expressions after `--`, for example `mathphrase -- '-x^2'`.
-The single quotes in the examples work in POSIX shells and PowerShell.
-
-## Three outputs, one parsing engine
-
-```sh
-mathphrase '\sum_{i=1}^{n} a_i'
-mathphrase --format json '\frac{a}{b}'
-mathphrase --format ssml '\sqrt{x^2+y^2}'
-```
-
-The plain text output is suitable for a text-to-speech engine. JSON is machine
-readable. SSML is escaped, engine-neutral XML; use an SSML-capable speech engine
-and check its pronunciation. Mathphrase itself does not synthesize audio.
-
-### Python API
 
 ```python
-from mathphrase import MathError, speak, speak_ssml
+import mathphrase as m
 
-try:
-    speech = speak(r"\sqrt{a^2+b^2}")
-    print(speech)
-    print(speak_ssml(r"\frac{a}{b}"))
-except MathError as error:
-    print(error.as_dict())  # message, position, line, column
+m.speak(r"\sum_{i=1}^{n} i^2")  # 'the sum from i equals 1 to n of i squared'
+m.speak(r"\sqrt{x}", lang="es")  # 'la raíz cuadrada de x'
+m.read_text("Let $x^2$ be **odd**.")  # 'Let x squared be odd.\n'
+m.to_mathml(r"\frac{1}{x}")  # '<math ... alttext="1 over x">...'
+m.to_braille("x^2+y")  # '⠭⠘⠆⠐⠬⠽'
 ```
 
-### Batch conversion for OCR or accessibility pipelines
+It runs offline, needs no packages, and never sends your text anywhere.
 
-Send valid UTF-8 text to stdin, one expression per line; every line in a valid
-UTF-8 stream gets one JSON record, including parsing failures.
-In a POSIX shell, for example:
+## What you can do with it
+
+**Make a chatbot say math properly.** Feed it tokens as they arrive. Prose passes straight through, and
+an equation waits only until it closes.
+
+```python
+stream = m.MathStream()
+for token in llm_tokens:
+    tts.say(stream.feed(token))  # never "dollar sign backslash frac"
+tts.say(stream.flush())
+```
+
+**Turn notes into audio.** Markdown, LaTeX and Jupyter files work. Code and prices like $5 are left alone,
+and macros defined in the file are understood.
 
 ```sh
-printf '%s\n' 'x^3' 'x^' '\sqrt{x}' | mathphrase --jsonl
+mathphrase read notes.md -o notes.txt
+mathphrase say --file chapter.md --wav chapter.wav   # uses the voice on your computer
 ```
 
-```jsonl
-{"line": 1, "ok": true, "speech": "x cubed"}
-{"line": 2, "ok": false, "error": {"message": "use braces around a compound or missing script", "position": 2, "line": 1, "column": 3}}
-{"line": 3, "ok": true, "speech": "square root of x end root"}
-```
-
-In PowerShell, pipe an array: `'x^3','x^','\sqrt{x}' | mathphrase --jsonl`.
-Exit status is 2 if any record failed, but later records still run. The line
-number refers to stdin; error positions are relative to the original expression.
-The source expression is not automatically echoed in the JSON output. A caller
-can retain its own source ID and route failed records for human review.
-
-## What it understands
-
-| Structure | Example |
-| --- | --- |
-| Nested fractions and indexed roots | `\frac{1}{\sqrt[3]{x^2}}` |
-| Subscripts, powers, primes, factorials | `a_{i+1}^2+n!!` |
-| Functions and matched sized delimiters | `\sin\left(\theta+1\right)` |
-| Limits, sums, products and integrals | `\sum_{k=0}^{n} k^2` |
-| Greek letters, Unicode and relations | `α \leq \beta` |
-| Binomial coefficients, accents and fonts | `\binom{n}{k}+\vec{v}` |
-| Rectangular matrices | `\begin{pmatrix}a&b\\c&d\end{pmatrix}` |
-| Piecewise expressions and simple text labels | `\begin{cases}x&x>0\\0&\text{otherwise}\end{cases}` |
-
-See the [speech and syntax guide](docs/SPEECH_GUIDE.md) for supported syntax,
-boundary conventions, diagnostic offsets, and intentional limitations.
-
-## An actual integration path
-
-For equation OCR, the upstream recognizer supplies LaTeX and a stable source ID.
-Mathphrase turns a supported equation into speech text or a structured diagnostic
-without guessing. A downstream speech engine reads successful results; humans
-can inspect failed records.
+**Walk through a long equation** with the arrow keys, the way a screen reader user would.
 
 ```sh
-python -m examples.pipeline
+mathphrase explore '\frac{a+b}{2}'
 ```
 
-The synthetic six-record example produces four ready readings and two review
-records, retaining every source ID. No OCR or speech service is needed to run it.
+**Add it to any website.** Copy [one 38 KB (gzipped) file](js/dist/mathphrase.min.js). Readers can click
+KaTeX and MathJax equations to hear them, or you can use the element.
 
-## Reliable by design
-
-- **Predictable:** no model inference, no equation solving, no hidden multiplication.
-- **Private:** local processing; no network calls, telemetric features or file reads
-  beyond input explicitly provided to the CLI.
-- **Fail clearly:** unsupported commands, malformed groups, oversized expressions,
-  or excessive nesting raise `MathError` rather than guessing.
-- **Testable:** exact-output regression cases, seeded generated expressions,
-  malformed-input checks, batch recovery, and installed-package checks.
-
-Try the [synthetic demo corpus](examples/equations.jsonl) or download
-the [offline HTML showcase](docs/demo.html) and open it in a browser. The showcase
-has no scripts or external assets and includes the verified readings and four
-embedded synthetic audio examples (generated locally with FFmpeg/libflite).
-To regenerate it and run the local benchmark:
-
-```sh
-python -m examples.demo --html docs/demo.html
-python -m examples.evaluate    # 36 exact readings, 18 contrast pairs
-python -m examples.benchmark   # machine-dependent throughput
-python -m unittest -v
+```html
+<script src="mathphrase.min.js" data-enhance></script>
+<math-phrase>\frac{a+b}{2}</math-phrase>
 ```
 
-The frozen contrast set tests whether a structural change produces the expected
-distinct speech in 18 synthetic minimal pairs. It is not a listener-comprehension
-score. See the [design and evaluation notes](docs/DESIGN.md) for architecture,
-tradeoffs, and how to reproduce the checks.
+**Check your docs in CI**, so no reader meets an equation that cannot be heard.
 
-Mathphrase is not a general LaTeX interpreter, a proof checker, an OCR system, or
-a replacement for a dedicated screen-reader math engine. It does not infer
-mathematical semantics from typography. Review speech against the original
-equation before using it in learning materials. No screen-reader user study has
-been conducted; feedback from users of assistive technologies is particularly welcome.
+```yaml
+- uses: Alind1007/mathphrase@main
+  with:
+    files: docs README.md
+```
+
+**Give it to an AI assistant.** `mathphrase mcp` is a Model Context Protocol server with six tools.
+
+```json
+{ "mcpServers": { "mathphrase": { "command": "mathphrase", "args": ["mcp"] } } }
+```
+
+More: [`mathphrase serve`](docs/USE_CASES.md#call-it-from-another-language) for a local API,
+[MathML and AsciiMath input](docs/SPEECH_GUIDE.md#other-inputs), and SSML with real pauses.
+
+## Two styles
+
+| | Natural (default) | Structured |
+| --- | --- | --- |
+| Made for | listening | exact transcripts, tests, dictation |
+| `\frac{a}{b}` | a over b | start fraction a over b end fraction |
+| Languages | English, Spanish, French, German, Hindi | English |
+
+The structured style is reversible. Mathphrase can rebuild the equation from the words, which is how the
+tests prove that no structure was lost:
+
+```python
+m.to_latex(m.speak(r"\frac{a}{b}", style="structured"))  # '\\frac{a}{b}'
+```
+
+## Does it work?
+
+Everything here can be [rerun by you](docs/COMPARISON.md#run-it-yourself).
+
+- **Real textbooks:** 8,980 of 9,013 different equations (99.6%) from six open books and courses are read
+  without an error. On the research-level Stacks Project it is 117,270 of 123,639 (94.8%).
+- **Nothing lost:** 3,000 random equations per test run survive equation → words → equation.
+- **Two engines, one answer:** Python and JavaScript must give identical results on a shared file of 296
+  equations in every language and format.
+
+"Read without an error" means Mathphrase understood the LaTeX. It is not a score for how well listeners
+understood it. **No study with screen reader users has been done yet**, and their feedback is the most
+useful thing you could [contribute](CONTRIBUTING.md).
+
+## Good to know
+
+- Spanish, French, German and Hindi are drafts that need review by native speakers. Each language is
+  [one JSON file](mathphrase/data), so fixing a phrase needs no programming.
+- Braille (Nemeth) is experimental. It refuses what it does not know, but have it checked before printing.
+- It reads what is written and does not solve or simplify. Unknown commands raise an error that points at
+  the exact character.
+- For a full screen reader stack, use [MathCAT](https://github.com/daisy/MathCAT) or
+  [Speech Rule Engine](https://github.com/speech-rule-engine/speech-rule-engine). Mathphrase is for the
+  places they do not reach: LaTeX in documents, chat, scripts and pipelines.
 
 ## Contributing
 
-Report a short synthetic example, the current reading, the expected reading,
-and why the difference matters to a listener. See [CONTRIBUTING.md](CONTRIBUTING.md).
-Please avoid sharing private documents or recordings.
+Good first contributions: correct a phrase in your language, or report an equation that sounds wrong. See
+[CONTRIBUTING.md](CONTRIBUTING.md). If Mathphrase is useful to you, a star helps others find it.
 
-This independent implementation addresses a grouping problem encountered in
-[Image_captioning](https://github.com/Alind1007/Image_captioning), a collaborative
-document accessibility project by Alind Sharma and Atrishi Jha. Mathphrase is
-maintained by Alind Sharma and was developed with OpenAI Codex assistance.
-The MIT license applies to this project only.
+Mathphrase grew out of a grouping problem in
+[Image_captioning](https://github.com/Alind1007/Image_captioning), a document accessibility project by
+Alind Sharma and Atrishi Jha. It is maintained by Alind Sharma and was developed with help from OpenAI
+Codex and Claude. [MIT license](LICENSE).

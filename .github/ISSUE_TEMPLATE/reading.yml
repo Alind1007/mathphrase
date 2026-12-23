@@ -1,0 +1,19 @@
+name: An equation sounds wrong
+description: Report a reading that is wrong, confusing or unnatural, in any language
+labels: [reading]
+body:
+  - type: textarea
+    id: latex
+    attributes: { label: The equation, description: As LaTeX, render: tex }
+    validations: { required: true }
+  - type: input
+    id: heard
+    attributes: { label: What Mathphrase says }
+    validations: { required: true }
+  - type: input
+    id: expected
+    attributes: { label: What it should say }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why it matters to a listener, description: "Your language, and your screen reader or voice if you use one, help a lot" }
