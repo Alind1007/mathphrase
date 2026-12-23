@@ -1,42 +1,143 @@
 # Mathphrase
 
-Mathphrase turns a small subset of LaTeX into English text for speech synthesis. It marks where a denominator, root, or exponent ends so listeners can distinguish expressions that contain the same symbols.
+**Hear the structure of mathematics, not just the symbols.**
 
-| Input | Spoken text |
+Mathphrase converts LaTeX equations into English speech text, with explicit
+boundaries for fractions, roots, powers, limits, matrices, and piecewise expressions.
+It runs entirely offline, with no runtime dependencies, model downloads, or API keys.
+
+[![Test](https://github.com/Alind1007/mathphrase/actions/workflows/test.yml/badge.svg)](https://github.com/Alind1007/mathphrase/actions/workflows/test.yml)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+### Why it matters
+
+Reading symbols one by one can hide the difference between expressions that sound
+similar but mean different things.
+
+| LaTeX | Mathphrase reads |
 | --- | --- |
 | `x^2+y` | x squared plus y |
 | `x^{2+y}` | x to the power of 2 plus y end power |
 | `\frac{1}{\sqrt{x}}+y` | start fraction 1 over square root of x end root end fraction plus y |
+| `\frac{1}{\sqrt{x}+y}` | start fraction 1 over square root of x end root plus y end fraction |
 
-## Try it offline
+The listener can hear which operation finishes first. Mathphrase deliberately
+preserves the written structure rather than simplifying or solving the expression.
 
-Use Python 3.10 or later. From the source folder, run the following commands in PowerShell or a POSIX shell.
+## Quick start
+
+Python 3.10 or newer. Install from the repository into a virtual environment
+(this requires access to GitHub at install time; reading equations does not):
 
 ```sh
-python -m mathphrase '\frac{1}{\sqrt{x^2+y^2}}'
-echo 'x_{i+1}^3' | python -m mathphrase
+python -m pip install "git+https://github.com/Alind1007/mathphrase.git"
+mathphrase 'x^2+y^2=z^2'
+```
+
+```text
+x squared plus y squared equals z squared
+```
+
+From a cloned source checkout, use `python -m pip install .`, or run
+`python -m mathphrase 'x^2+y^2'` directly without installing anything.
+Pass negative expressions after `--`, for example `mathphrase -- '-x^2'`.
+The single quotes in the examples work in POSIX shells and PowerShell.
+
+## Three outputs, one parsing engine
+
+```sh
+mathphrase '\sum_{i=1}^{n} a_i'
+mathphrase --format json '\frac{a}{b}'
+mathphrase --format ssml '\sqrt{x^2+y^2}'
+```
+
+The plain text output is suitable for a text-to-speech engine. JSON is machine
+readable. SSML is escaped, engine-neutral XML; use an SSML-capable speech engine
+and check its pronunciation. Mathphrase itself does not synthesize audio.
+
+### Python API
+
+```python
+from mathphrase import MathError, speak, speak_ssml
+
+try:
+    speech = speak(r"\sqrt{a^2+b^2}")
+    print(speech)
+    print(speak_ssml(r"\frac{a}{b}"))
+except MathError as error:
+    print(error.as_dict())  # message, position, line, column
+```
+
+### Batch conversion for OCR or accessibility pipelines
+
+One expression per stdin line; every line gets one JSON record, including failures.
+In a POSIX shell, for example:
+
+```sh
+printf '%s\n' 'x^3' 'x^' '\sqrt{x}' | mathphrase --jsonl
+```
+
+```jsonl
+{"line": 1, "ok": true, "speech": "x cubed"}
+{"line": 2, "ok": false, "error": {"message": "use braces around a compound or missing script", "position": 2, "line": 1, "column": 3}}
+{"line": 3, "ok": true, "speech": "square root of x end root"}
+```
+
+In PowerShell, pipe an array: `'x^3','x^','\sqrt{x}' | mathphrase --jsonl`.
+Exit status is 2 if any record failed, but later records still run. The line
+number refers to stdin; error positions are relative to the original expression.
+The source expression is not automatically echoed in the JSON output. A caller
+can retain its own source ID and route failed records for human review.
+
+## What it understands
+
+| Structure | Example |
+| --- | --- |
+| Nested fractions and indexed roots | `\frac{1}{\sqrt[3]{x^2}}` |
+| Subscripts, powers, primes, factorials | `a_{i+1}^2+n!!` |
+| Functions and matched sized delimiters | `\sin\left(\theta+1\right)` |
+| Limits, sums, products and integrals | `\sum_{k=0}^{n} k^2` |
+| Greek letters, Unicode and relations | `α \leq \beta` |
+| Binomial coefficients, accents and fonts | `\binom{n}{k}+\vec{v}` |
+| Rectangular matrices | `\begin{pmatrix}a&b\\c&d\end{pmatrix}` |
+| Piecewise expressions and simple text labels | `\begin{cases}x&x>0\\0&\text{otherwise}\end{cases}` |
+
+See the [speech and syntax guide](docs/SPEECH_GUIDE.md) for supported syntax,
+boundary conventions, diagnostic offsets, and intentional limitations.
+
+## Reliable by design
+
+- **Predictable:** no model inference, no equation solving, no hidden multiplication.
+- **Private:** local processing; no network calls, telemetric features or file reads
+  beyond input explicitly provided to the CLI.
+- **Fail clearly:** unsupported commands, malformed groups, oversized expressions,
+  or excessive nesting raise `MathError` rather than guessing.
+- **Testable:** exact-output regression cases, seeded generated expressions,
+  malformed-input checks, batch recovery, and installed-package checks.
+
+Try the [synthetic demo corpus](examples/equations.jsonl), or run:
+
+```sh
+python -m examples.demo
+python -m examples.benchmark
 python -m unittest -v
 ```
 
-To install the command in a virtual environment, run `python -m pip install .` from this folder. There are no runtime dependencies, network requests or model downloads. The tool emits text. Pass that text to your preferred speech engine.
+Mathphrase is not a general LaTeX interpreter, a proof checker, an OCR system, or
+a replacement for a dedicated screen-reader math engine. It does not infer
+mathematical semantics from typography. Review speech against the original
+equation before using it in learning materials. No screen-reader user study has
+been conducted; feedback from users of assistive technologies is particularly welcome.
 
-```python
-from mathphrase import MathError, speak
+## Contributing
 
-try:
-    print(speak(r"\sqrt{a^2+b^2}"))
-except MathError as error:
-    print(f"Review the source equation ({error})")
-```
+Report a short synthetic example, the current reading, the expected reading,
+and why the difference matters to a listener. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Please avoid sharing private documents or recordings.
 
-## Scope and limits
-
-Use one expression per call. Supported structures include braced fractions, indexed roots, parentheses, scripts, Greek letter commands, common relations and arithmetic. Use braces around multi-character scripts. Decimal digits stay in the output for your speech engine. Adjacent letters are read separately. The reader preserves written order and does not infer multiplication or check mathematical validity.
-
-Unsupported commands, mismatched delimiters, inputs over 8,192 characters and excessive nesting raise `MathError`. The CLI exits with status 2 on these errors. Matrices, general TeX, prose and OCR correction are outside this release. Review output against the original expression before using it in learning materials. No screen-reader user study has been conducted.
-
-## Background
-
-This independent implementation addresses a grouping problem encountered in [Image_captioning](https://github.com/Alind1007/Image_captioning), a collaborative document accessibility project by Alind Sharma and Atrishi Jha. Mathphrase is maintained by Alind Sharma and was developed with OpenAI Codex assistance. The MIT license applies to this project only.
-
-See [contribution instructions](CONTRIBUTING.md) for examples of useful feedback.
+This independent implementation addresses a grouping problem encountered in
+[Image_captioning](https://github.com/Alind1007/Image_captioning), a collaborative
+document accessibility project by Alind Sharma and Atrishi Jha. Mathphrase is
+maintained by Alind Sharma and was developed with OpenAI Codex assistance.
+The MIT license applies to this project only.
