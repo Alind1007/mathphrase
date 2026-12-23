@@ -1,0 +1,24 @@
+{
+  "name": "mathphrase",
+  "version": "1.0.0",
+  "description": "Turn LaTeX equations into clear spoken words, Braille and accessible MathML",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/index.js" },
+    "./browser": "./dist/mathphrase.min.js"
+  },
+  "files": ["src", "dist", "index.d.ts", "README.md", "LICENSE"],
+  "sideEffects": ["./src/browser.js", "./dist/mathphrase.min.js"],
+  "scripts": {
+    "build": "esbuild src/browser.js --bundle --minify --target=es2022 --charset=utf8 --outfile=dist/mathphrase.min.js",
+    "test": "node --test"
+  },
+  "keywords": ["latex", "math", "accessibility", "a11y", "text-to-speech", "tts", "mathml", "braille", "katex", "mathjax"],
+  "author": "Alind Sharma",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/Alind1007/mathphrase.git", "directory": "js" },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
