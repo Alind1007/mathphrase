@@ -9,8 +9,8 @@
 
 ![The quadratic formula being read aloud. Each spoken word lights up, and coloured lines show which words belong to the fraction, the root and the power.](docs/media/scope.gif)
 
+**[Try it now in your browser](https://alind1007.github.io/mathphrase/)** ·
 **[Watch the 95-second demo with sound](docs/media/mathphrase-demo.mp4)** ·
-**[Download the playground](docs/index.html)** and open it in a browser ·
 [Use cases](docs/USE_CASES.md) · [How it compares](docs/COMPARISON.md)
 
 ## The problem
