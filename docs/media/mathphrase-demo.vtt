@@ -1,0 +1,58 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:02.226
+These are two different equations.
+
+00:00:02.326 --> 00:00:05.041
+Read out symbol by symbol, this is what you hear.
+
+00:00:05.191 --> 00:00:09.025
+root, x, plus, y
+
+00:00:09.275 --> 00:00:13.122
+root, x, plus, y
+
+00:00:13.322 --> 00:00:16.954
+The same words. If you can't see the page, the difference is gone.
+
+00:00:17.454 --> 00:00:19.653
+Mathphrase reads the structure too.
+
+00:00:19.803 --> 00:00:23.314
+the square root of x, end root plus y
+
+00:00:23.614 --> 00:00:27.077
+the square root of x plus y, end root
+
+00:00:27.577 --> 00:00:31.741
+Give it any equation. Each line shows which words belong to which part.
+
+00:00:31.941 --> 00:00:42.594
+x equals the fraction negative b plus or minus the square root of b squared minus 4 a c, end root, over 2 a, end fraction
+
+00:00:43.094 --> 00:00:46.126
+Too much at once? Walk through it with the arrow keys.
+
+00:00:46.276 --> 00:00:53.854
+numerator: negative b plus or minus the square root of b squared minus 4 a c, end root
+
+00:00:54.104 --> 00:00:56.217
+denominator: 2 a
+
+00:00:56.717 --> 00:01:00.812
+It reads whole documents, and chatbot answers while they are still being written.
+
+00:01:00.912 --> 00:01:08.223
+The mean is the fraction 1, over n, end fraction the sum from i equals 1 to n of x sub i.
+
+00:01:08.623 --> 00:01:14.061
+One engine gives you speech in five languages, Braille, and accessible math markup for the web.
+
+00:01:14.561 --> 00:01:20.936
+We tested it on nine thousand equations from open books and courses. It read more than ninety nine percent of them.
+
+00:01:21.436 --> 00:01:27.729
+Use it for accessible notes, audio books, voice assistants, and tutoring. Or to check that your own docs can be heard.
+
+00:01:28.129 --> 00:01:33.204
+It's free, open source, and works offline. Mathphrase. Hear the shape of an equation.
