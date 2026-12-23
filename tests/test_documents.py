@@ -3,6 +3,7 @@
 import json
 import random
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -96,6 +97,18 @@ class ReadTextTests(unittest.TestCase):
             {"cell_type": "code", "source": ["no"]},
         ]
         self.assertEqual(notebook_text(json.dumps({"cells": cells})), "$x$ yes")
+
+
+class HostileInputTests(unittest.TestCase):
+    def test_repetitive_text_stays_fast(self):
+        pieces = ["$", "$x ", "`", "` ", "\\( ", "\\begin{align}", "*a", "[", "[a](", "|", "<a", " ",
+                  "\n", "<!--", "$5 ", "- ", "-", "| -", "# "]  # fmt: skip
+        for piece in pieces:
+            text = piece * (40_000 // len(piece))
+            with self.subTest(piece=piece):
+                start = time.perf_counter()
+                read_text(text)
+                self.assertLess(time.perf_counter() - start, 5)
 
 
 class StreamTests(unittest.TestCase):

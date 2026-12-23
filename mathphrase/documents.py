@@ -78,7 +78,7 @@ def _segments(text: str, final: bool = True) -> Iterator[Segment]:
                 raise _Waiting(fence_start(at))
             position = after
             segment = None
-            if kind == "escape":
+            if kind == "escape" or kind in ("code", "fence") and len(match.group()) > 200:
                 continue
             if kind == "fence":
                 mark = match.group().strip()
@@ -275,9 +275,9 @@ def strip_markdown(text: str) -> str:
     """Remove Markdown and simple LaTeX markup that should not be read aloud."""
     text = re.sub(r"^[ ]{0,3}#{1,6}[ \t]+(.+?)[ \t]*#*$", r"\1.", text, flags=re.MULTILINE)
     text = re.sub(r"^(.*[^\s.!?:])\.\.$", r"\1.", text, flags=re.MULTILINE)
-    text = re.sub(r"!\[([^\]]*)\]\([^)\s]*(?:\s+\"[^\"]*\")?\)", r"\1", text)
-    text = re.sub(r"\[([^\]]+)\]\([^)\s]*(?:\s+\"[^\"]*\")?\)", r"\1", text)
-    text = re.sub(r"^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$\n?", "",
+    text = re.sub(r"!\[([^\[\]]*)\]\([^()\s]*(?:\([^()\s]*\))?(?:\s+\"[^\"]*\")?\)", r"\1", text)
+    text = re.sub(r"\[([^\[\]]+)\]\([^()\s]*(?:\([^()\s]*\))?(?:\s+\"[^\"]*\")?\)", r"\1", text)
+    text = re.sub(r"^[ \t]*(?:\|[ \t]*)?:?-{3,}:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*(?:\|[ \t]*)?$\n?", "",
                   text, flags=re.MULTILINE)  # fmt: skip
     text = re.sub(r"^[ \t]*\|(.*)\|[ \t]*$",
                   lambda m: ", ".join(c.strip() for c in m.group(1).split("|") if c.strip()) + ".",

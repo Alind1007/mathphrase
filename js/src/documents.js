@@ -56,6 +56,7 @@ function split(text, final) {
     position = after;
     let segment = null;
     if (kind === "escape") continue;
+    if ((kind === "code" || kind === "fence") && match[0].length > 200) continue;
     if (kind === "fence") {
       const mark = match[0].trim();
       const ticks = /^(?:`+|~+)/.exec(mark)[0];
